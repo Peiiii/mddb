@@ -1,6 +1,6 @@
 # MDDB documentation site
 
-Status: in progress. Contract ID: `mddb-documentation-site`, revision 1. Source: the owner's 2026-12-05 request for a documentation site on the existing Cloudflare subdomain, implemented by remote Claude Code using the remote machine's existing GitHub login. The owner confirmed Git repository collaboration is allowed; manual source-file transfer is not the collaboration mechanism.
+Status: in progress. Contract ID: `mddb-documentation-site`, revision 2. Source: the owner's 2026-12-05 request for a documentation site on the existing Cloudflare subdomain, implemented by remote Claude Code using the remote machine's existing GitHub login. The owner confirmed Git repository collaboration is allowed; manual source-file transfer is not the collaboration mechanism.
 
 Result: a publicly usable documentation site for the normal MDDB release, with accurate installation and human/agent workflows. The remote Claude Code session implements and pushes a dedicated `codex/mddb-docs-site` branch. The local coordinator independently reviews, builds, integrates and deploys it. Use Git for source movement; keep credentials and machine/session details out of the public repository.
 
@@ -11,7 +11,11 @@ Result: a publicly usable documentation site for the normal MDDB release, with a
 - Choose a maintainable static documentation framework and usable visual design. Provide navigation, local search, readable code blocks, mobile navigation, external repository/npm links and honest error pages. The implementer owns framework and visual choices within these outcomes.
 - Explain Python 3.10+, Node 18+ for the npm launcher, macOS/Linux, the normal `npm install -g @peiiii/mddb` command and the existing GitHub Python distribution. Do not claim PyPI publication or native Windows engine support.
 - The public site serves documentation only. The workspace/resource API remains local to the reader's machine. Stable resource IDs, list entry versus table record actions, explicit preview/save/read-back and revision conflicts must be described correctly. Do not publish private exploration specs, user documents or real workspace data.
-- Deployment target: `mddb-docs.15353764479037.workers.dev`, new Worker `mddb-docs`, using the coordinator's existing Cloudflare login. No new login, domain purchase or replacement of other Workers is planned. Keep deployment reproducible with a checked-in static-assets configuration and documented commands.
+- Deployment target: `mddb.peiiii.com`, new Worker `mddb-docs`, using the coordinator's existing Cloudflare login. No new login, domain purchase or replacement of other Workers is planned. Keep deployment reproducible with a checked-in static-assets configuration and documented commands.
+
+## User clarification (2026-12-05)
+
+The owner corrected the coordinator’s default workers.dev interpretation: use the personal domain `peiiii.com`, with `mddb.peiiii.com` as this site’s hostname. The owner also required AI/Skill use to be considered. Raw Skill and reference files, canonical CLI/API Markdown, AI discovery and usable installation instructions are required; HTML presentation alone is insufficient. The workspace API remains local.
 
 ## Active acceptance
 
@@ -23,6 +27,7 @@ Result: a publicly usable documentation site for the normal MDDB release, with a
 | DOCS-04 | true | not-run | Search finds real documentation, code copying works, and desktop/mobile navigation and reading are usable. |
 | DOCS-05 | true | not-run | Clean dependency install, production build and appropriate site checks pass without changing engine/package dependency contracts. |
 | DOCS-06 | true | not-run | Public HTTPS serves the expected site, assets and deep links on the target Worker; unknown paths return a real 404. |
+| DOCS-08 | true | not-run | Public llms.txt discovers raw Skill/references and CLI/API files; raw bytes match canonical sources, text content types are correct, and protected Skill installation plus use succeeds. |
 | DOCS-07 | true | not-run | Implementation arrives through the remote author's Git branch, independent review has no blocking finding, and the local main checkout is synchronized with origin/main. |
 
 ## Remote implementation handoff

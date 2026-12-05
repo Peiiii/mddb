@@ -292,7 +292,7 @@ for (const required of ['skills/mddb/SKILL.md', 'skills/mddb/references/resource
   aiCheck(raw.some(([source]) => source === required), `${required} not published`)
 }
 const builtSkill = distFile('/skills/mddb/SKILL.md')
-aiCheck(existsSync(builtSkill) && read(builtSkill).startsWith('---\nname: mddb\n'), 'raw SKILL.md lost its frontmatter')
+aiCheck(existsSync(builtSkill) && /^---\r?\nname: mddb\r?\n/.test(read(builtSkill)), 'raw SKILL.md lost its frontmatter')
 for (const [source, path] of raw.filter(([source]) => source.endsWith('.md'))) {
   for (const [, target] of read(join(repo, source)).matchAll(/\]\(([^)#]+)(#[^)]*)?\)/g)) {
     if (/^[a-z]+:/.test(target)) continue
