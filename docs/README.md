@@ -7,3 +7,4 @@
 - [Alpha release contract](designs/alpha-release.md)
 - [Release procedure](releasing.md)
 - [Release verification](release-verification.md)
+- [Documentation site design](designs/documentation-site.md) · [site source](../site/README.md)

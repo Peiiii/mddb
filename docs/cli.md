@@ -37,7 +37,7 @@ Types: int/integer, real/float, text, bool/boolean. Otherwise infer from non-emp
 
 - YAML Frontmatter is addressed as `meta.status` or `meta.release.version`.
 - A section between `<!-- mddb:section name=summary -->` and `<!-- /mddb:section -->` is addressed as `sections.summary`.
-- A fenced JSON/YAML block preceded by `<!-- mddb:object name=goals format=json -->` is addressed as `objects.goals`, including nested keys and bracket array indices.
+- A fenced JSON/YAML block preceded by `<!-- mddb:object name=goals format=json -->` is addressed as `objects.goals`, including nested keys and numeric array indices such as `objects.goals.items.0.name`.
 - A checklist preceded by `<!-- mddb:list name=signoff -->` is a named CLI checklist. Ordinary lists without that marker are managed through the workspace block API instead.
 
 YAML is a documented subset for configuration data, not a full YAML implementation: mappings, sequences, scalar strings/numbers/booleans/null. Unsupported forms fail explicitly. A malformed optional namespace does not make the older table-only query interface parse that namespace.

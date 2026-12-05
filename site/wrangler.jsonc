@@ -1,0 +1,15 @@
+// Static-assets-only Cloudflare Worker for the MDDB documentation site.
+// Build first (`npm run build`), then deploy with `npm run deploy` from an
+// already authenticated Wrangler session. No secrets live in this file.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "mddb-docs",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./.vitepress/dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}

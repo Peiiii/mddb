@@ -5,6 +5,9 @@ __pycache__/
 dist/
 *.tgz
 node_modules/
+.vitepress/cache/
+.wrangler/
+.dev.vars
 .DS_Store
 .agents/
 AGENTS.md
