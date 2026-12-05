@@ -96,6 +96,24 @@ for (const route of routes) {
   check(!/@include:/.test(html), `${route}: unprocessed @include (missing canonical file?)`)
 }
 
+// Standalone demos are generated after VitePress rendering. Keep their real
+// targets and browser bootstraps in the normal site acceptance gate.
+for (const [name, file] of [['project-board', 'project.md'], ['expense-report', 'expenses.md'], ['retrieval-lab', 'evaluation.md']]) {
+  const page = join(dist, 'demos', name, 'index.html')
+  check(existsSync(page), `missing standalone demo ${name}`)
+  if (!existsSync(page)) continue
+  const html = read(page)
+  check(html.includes('type="module"') && html.includes('/demos/boot.mjs'), `${name}: missing browser demo entry`)
+  check(html.includes('mddb-demo-seed'), `${name}: missing canonical fixture payload`)
+  check(!/href="http:\/\/127\.0\.0\.1/.test(html), `${name}: public link points to localhost`)
+  check(read(join(dist, 'demos', name, file)) === read(join(repo, 'examples', name, file)), `${name}: Markdown download drifted`)
+  if (name === 'retrieval-lab') {
+    check(html.includes('connectLab(window.mddbLab)'), `${name}: missing sandbox connection`)
+    check(html.includes('保存到浏览器') && html.includes('demo-reset-dialog'), `${name}: save/reset boundaries not visible`)
+  }
+}
+for (const file of ['model.mjs', 'boot.mjs', 'demo.css']) check(existsSync(join(dist, 'demos', file)), `missing demo asset ${file}`)
+
 // 2. Internal links and anchors -------------------------------------------------
 const ids = new Map()
 const idsOf = (file) => {

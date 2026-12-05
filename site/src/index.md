@@ -15,8 +15,8 @@ hero:
       text: 快速开始
       link: /guide/quickstart
     - theme: alt
-      text: 安装
-      link: /guide/installation
+      text: 在线体验
+      link: /examples/
     - theme: alt
       text: Agent 与 Skill
       link: /guide/agent
@@ -51,7 +51,7 @@ features:
     title: 三个合成数据示例
     details: 项目进度板、费用报告和检索回归实验室，展示同一份 Markdown 如何同时支撑 SQL、报告和交互应用。
     link: /examples/
-    linkText: 查看示例
+    linkText: 打开在线 Demo
 ---
 
 ## 一分钟体验
@@ -73,6 +73,6 @@ mddb query notebook.md 'SELECT status FROM tasks WHERE id=1' --format json    # 
 把 [`https://mddb.peiiii.com/llms.txt`](https://mddb.peiiii.com/llms.txt) 交给 Agent：它索引了原始 Skill、CLI 约定和资源 API 约定。详见 [AI 访问与 Skill 安装](/guide/ai-access)。
 :::
 
-::: info 这个网站只提供文档
-本站是公开的静态文档。MDDB 的工作空间与资源 API 运行在你自己的电脑上（默认 `http://127.0.0.1:8772`），本站不会接收、存储或代理你的任何文档。
+::: info 文档与在线 Demo
+本站提供公开文档和使用合成数据的独立演示页。演示中的修改只保存在当前浏览器。MDDB 的工作空间与资源 API 运行在你自己的电脑上（默认 `http://127.0.0.1:8772`），本站不会接收、存储或代理你的任何文档。
 :::

@@ -11,10 +11,11 @@
     "dev": "vitepress dev",
     "build": "vitepress build",
     "preview": "vitepress preview --port 4173",
-    "check": "node scripts/check-site.mjs",
+    "check": "node scripts/check-site.mjs && npm run test:demos",
     "verify": "npm run build && npm run check",
     "deploy:dry-run": "wrangler deploy --dry-run",
-    "deploy": "wrangler deploy"
+    "deploy": "wrangler deploy",
+    "test:demos": "node --test demos/model.test.mjs"
   },
   "devDependencies": {
     "minisearch": "7.2.0",

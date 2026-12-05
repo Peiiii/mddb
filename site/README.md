@@ -2,7 +2,7 @@
 
 Chinese documentation site for MDDB, built with [VitePress](https://vitepress.dev/) and served as a static-assets-only Cloudflare Worker (`mddb-docs`). It is isolated from the product: the root npm launcher stays dependency-free, the Python core stays standard-library-only, and nothing here is packaged into the npm archive or wheel.
 
-The site works on Windows, macOS and Linux (Node.js 20+). The MDDB engine it documents runs on macOS/Linux only.
+Building the site, including canonical demo snapshots, requires Node.js 20+ and Python 3.10+ on macOS/Linux (Windows: use WSL). The published site and demos run in a modern browser on any platform.
 
 ## Layout
 
@@ -58,3 +58,9 @@ npm run deploy         # wrangler deploy → https://mddb.peiiii.com
 ```
 
 Afterwards, check that `/`, a deep link such as `/guide/quickstart`, an asset under `/assets/` and an unknown path (expect HTTP 404 with the Chinese error page) behave as in `wrangler dev`.
+
+## Online demos
+
+`npm run build` calls `scripts/build-demos.py`: the real MDDB Namespace reads the canonical synthetic Markdown in `examples/`, and the existing example templates become independent `/demos/<name>/` pages. No private runtime data is copied. Board and expense demos are interactive read-only reports. The retrieval demo swaps only its transport for `demos/model.mjs`, a finite browser sandbox with preview, SHA-256 revisions, protected browser saves, replayable local history, reset and Markdown download. It is not a browser port of SQLite or the filesystem engine; the public resource API remains absent. Runtime assets are self-hosted and no additional npm runtime dependency is introduced.
+
+Run `npm run test:demos` for finite-action, conflict, storage-failure and canonical-engine round-trip checks. Browser acceptance additionally exercises actual controls, persistence, reset confirmation, downloads and a narrow layout.

@@ -1,3 +1,5 @@
+import { execFileSync } from 'node:child_process'
+import { resolve } from 'node:path'
 import { defineConfig } from 'vitepress'
 import { searchOptions, tokenize } from './search-tokenize.mjs'
 import { SITE_URL, writeAiFiles } from './ai-files.mjs'
@@ -13,11 +15,16 @@ export default defineConfig({
   description: '一份人可以直接编辑、Agent 可以结构化读写的 Markdown 数据库。',
   srcDir: 'src',
   cleanUrls: true,
+  // These standalone HTML pages are generated at buildEnd; check-site resolves them.
+  ignoreDeadLinks: [/^\/demos\/(?:project-board|expense-report|retrieval-lab)\/(?:index)?$/],
   lastUpdated: false,
   sitemap: { hostname: siteUrl },
   // Raw Skill, contracts and llms.txt for AI agents, copied from canonical
   // repository files into the build output (see ai-files.mjs).
-  buildEnd: ({ outDir }) => writeAiFiles(outDir),
+  buildEnd: ({ outDir }) => {
+    writeAiFiles(outDir)
+    execFileSync(process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3'), [resolve('scripts/build-demos.py'), outDir], { stdio: 'inherit' })
+  },
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/logo.svg' }],
     ['link', { rel: 'alternate', type: 'text/plain', href: '/llms.txt', title: 'llms.txt' }],
@@ -36,7 +43,7 @@ export default defineConfig({
     nav: [
       { text: '指南', link: '/guide/introduction', activeMatch: '^/guide/' },
       { text: '参考', link: '/reference/cli', activeMatch: '^/(reference|skill)/' },
-      { text: '示例', link: '/examples/', activeMatch: '^/examples/' },
+      { text: '在线体验', link: '/examples/', activeMatch: '^/(examples|demos)/' },
       {
         text: 'v0.1.0',
         items: [

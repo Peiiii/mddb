@@ -1,5 +1,8 @@
 # 费用报告
 
+<a href="/demos/expense-report/" target="_self">直接在线体验 →</a>
+
+
 一个虚构小团队的月度费用记录：金额是显式的 `real` 类型，是否报销是 `bool` 类型，预算放在 JSON 对象里。页面按类别汇总，并筛选待报销事项。
 
 - 数据：[`examples/expense-report/expenses.md`](https://github.com/Peiiii/mddb/blob/main/examples/expense-report/expenses.md)

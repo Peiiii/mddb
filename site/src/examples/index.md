@@ -8,6 +8,20 @@
 | [费用报告](/examples/expense-report) | 显式类型的金额与布尔、预算对象、分类汇总、报销筛选 | `examples/expense-report/expenses.md` |
 | [检索回归实验室](/examples/retrieval-lab) | 有限动作的写回应用：预览差异、原子保存、签核与发布门槛 | `examples/retrieval-lab/evaluation.md` |
 
+## 直接在线体验
+
+无需安装或登录，每个 Demo 都有独立地址，可以直接分享。
+
+| 在线 Demo | 可以体验 |
+| --- | --- |
+| <a href="/demos/project-board/" target="_self">打开项目进度板 →</a> | 搜索任务、按负责人筛选、状态看板与发布清单 |
+| <a href="/demos/expense-report/" target="_self">打开费用报告 →</a> | 费用类别与报销状态筛选、金额汇总、预算与明细联动 |
+| <a href="/demos/retrieval-lab/" target="_self">打开检索实验室 →</a> | 编辑复验分数、调整阈值、预览修改、保存与刷新回读、签核、恢复示例 |
+
+项目看板和费用报告由真实 MDDB 引擎在构建时读取 Markdown 生成，提供交互式浏览。检索实验室采用有限动作的浏览器沙盒：每位访客的修改保存在自己的浏览器，不上传服务器，不影响别人；刷新后仍可继续。三页都支持下载 Markdown，供本机 MDDB 使用。
+
+浏览器沙盒演示不运行 Python/SQLite，也不提供公开的资源 API；完整 SQL、文件锁、原子写回和 Agent API 请使用本机 MDDB。清除浏览器站点数据会清除沙盒存档，重要修改请先下载。
+
 ## 运行全部示例
 
 需要克隆仓库，在 macOS/Linux 上用 Python 3.10+ 运行：

@@ -2,9 +2,9 @@ name: Docs site
 on:
   push:
     branches: [main]
-    paths: ['site/**', 'docs/**', 'skills/**', 'examples/**', 'mddb/cli.py', 'mddb/workspace.py', 'mddb/assets/quickstart.md', '.github/workflows/docs-site.yml']
+    paths: ['site/**', 'docs/**', 'skills/**', 'examples/**', 'mddb/**', '.github/workflows/docs-site.yml']
   pull_request:
-    paths: ['site/**', 'docs/**', 'skills/**', 'examples/**', 'mddb/cli.py', 'mddb/workspace.py', 'mddb/assets/quickstart.md', '.github/workflows/docs-site.yml']
+    paths: ['site/**', 'docs/**', 'skills/**', 'examples/**', 'mddb/**', '.github/workflows/docs-site.yml']
 permissions:
   contents: read
 concurrency:
@@ -22,6 +22,9 @@ jobs:
       - uses: actions/setup-node@v7.2.0
         with:
           node-version: "22"
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.10"
       - run: npm ci
       - run: npm run build
       - run: npm run check
