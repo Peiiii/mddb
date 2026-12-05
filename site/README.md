@@ -52,7 +52,7 @@ Deployment is done by the coordinator from an already authenticated Wrangler ses
 
 ```sh
 npm ci && npm run build && npm run check
-npm run deploy         # wrangler deploy → https://mddb-docs.15353764479037.workers.dev
+npm run deploy         # wrangler deploy → https://mddb.peiiii.com
 ```
 
 Afterwards, check that `/`, a deep link such as `/guide/quickstart`, an asset under `/assets/` and an unknown path (expect HTTP 404 with the Chinese error page) behave as in `wrangler dev`.

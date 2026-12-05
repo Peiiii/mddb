@@ -16,7 +16,7 @@ mddb skill path
 - 也可以把仓库中的 [`skills/mddb`](https://github.com/Peiiii/mddb/tree/main/skills/mddb) 目录复制到所用 Agent 支持的 Skill 目录。
 - 安装 Skill 不代表授权 Agent 修改无关文件或开放网络访问。
 
-Skill 的完整内容见 [Skill 原文](/skill/)。
+Skill 的完整内容见 [Skill 原文](/skill/)。Agent 也可以直接读取本站提供的原始 Skill 文件和 `llms.txt`，见 [AI 访问与 Skill 安装](/guide/ai-access)。
 
 ## 可以这样对 Agent 说
 
