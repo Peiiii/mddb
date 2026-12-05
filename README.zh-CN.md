@@ -4,6 +4,8 @@
 
 Markdown 是唯一持久来源。表格在每次操作时投影到内存 SQLite，修改局部写回源文件；标题、正文、元数据、对象和清单可以共存。配套本机工作空间、资源 API 和 Agent Skill。
 
+**文档网站：<https://mddb-docs.15353764479037.workers.dev>**
+
 [English](README.md) · [CLI 与格式](docs/cli.md) · [资源 API](docs/resource-api.md) · [Skill](skills/mddb/SKILL.md)
 
 ## 安装

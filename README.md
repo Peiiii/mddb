@@ -4,6 +4,8 @@
 
 Keep the original file in your editor and Git. MDDB projects tables into an in-memory SQLite database, applies narrow edits back to Markdown, and provides a local block workspace. There is no persistent side database.
 
+**Documentation site (Chinese): <https://mddb-docs.15353764479037.workers.dev>**
+
 [中文](README.zh-CN.md) · [CLI and format](docs/cli.md) · [Resource API](docs/resource-api.md) · [Agent Skill](skills/mddb/SKILL.md) · [Examples](examples/README.md)
 
 ## Install

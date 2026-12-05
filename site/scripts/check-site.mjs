@@ -218,7 +218,47 @@ if (indexFile) {
   check(index.search('不存在的词语组合xyz').length === 0, 'search returns results for nonsense')
 }
 
-// 6. Privacy ------------------------------------------------------------------------
+// 6. Brand button contrast ------------------------------------------------------------
+// Resolve the effective custom properties from the built CSS (VitePress's own
+// rules included, in cascade order) for the light (:root) and dark (.dark) theme.
+const css = files.filter((f) => f.endsWith('.css')).map(read).join('\n')
+const themeVars = (dark) => {
+  const vars = {}
+  for (const [, selectors, block] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const list = selectors.split(',').map((s) => s.trim())
+    if (!(list.includes(':root') || (dark && list.includes('.dark')))) continue
+    for (const [, name, value] of block.matchAll(/(--[\w-]+)\s*:\s*([^;]+)/g)) vars[name] = value.trim()
+  }
+  return vars
+}
+const resolveVar = (vars, value, depth = 0) => {
+  const ref = value?.match(/^var\((--[\w-]+)\)$/)
+  return ref && depth < 10 ? resolveVar(vars, vars[ref[1]], depth + 1) : value
+}
+const luminance = (hex) => {
+  const full = hex.length === 4 ? '#' + [...hex.slice(1)].map((c) => c + c).join('') : hex
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(full.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+const contrast = (a, b) => {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+  return (hi + 0.05) / (lo + 0.05)
+}
+const contrastReport = []
+for (const [theme, dark] of [['light', false], ['dark', true]]) {
+  const vars = themeVars(dark)
+  for (const state of ['', 'hover-', 'active-']) {
+    const fg = resolveVar(vars, vars[`--vp-button-brand-${state}text`])
+    const bg = resolveVar(vars, vars[`--vp-button-brand-${state}bg`])
+    const ok = /^#[0-9a-f]{3,6}$/i.test(fg ?? '') && /^#[0-9a-f]{3,6}$/i.test(bg ?? '')
+    const ratio = ok ? contrast(fg, bg) : 0
+    const label = `${theme} ${state ? state.slice(0, -1) : 'normal'}`
+    contrastReport.push(`${label}: ${fg} on ${bg} = ${ratio.toFixed(2)}:1`)
+    check(ratio >= 4.5, `brand button ${label} contrast ${fg} on ${bg} is ${ratio.toFixed(2)}:1 (< 4.5)`)
+  }
+}
+
+// 7. Privacy ------------------------------------------------------------------------
 const textual = files.filter((f) => /\.(html|js|css|xml|svg|txt|json)$|_headers$/.test(f))
 const forbidden = [
   [/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.(?:com|net|org|io|cn|dev)\b/, 'email address'],
@@ -241,4 +281,5 @@ if (failures.length) {
   for (const f of failures) console.error(`  - ${f}`)
   process.exit(1)
 }
+console.log(`Brand button contrast:\n  ${contrastReport.join('\n  ')}`)
 console.log(`Site check OK: ${routes.length} pages, ${links} internal links, ${commands.size} CLI commands, ${flags.size} flags, ${actions.length} resource actions, ${checks} checks.`)
