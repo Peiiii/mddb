@@ -114,6 +114,22 @@ for (const [name, file] of [['project-board', 'project.md'], ['expense-report', 
 }
 for (const file of ['model.mjs', 'boot.mjs', 'demo.css']) check(existsSync(join(dist, 'demos', file)), `missing demo asset ${file}`)
 
+// The primary online demo must be the editable workspace, not report filtering.
+const workspacePage = join(dist, 'demos/workspace/index.html')
+check(existsSync(workspacePage), 'missing primary editable workspace')
+if (existsSync(workspacePage)) {
+  const html = read(workspacePage)
+  for (const control of ['newDoc', 'import', 'download', 'preview', 'save', 'copyPrompt']) check(html.includes(`id="${control}"`), `workspace missing ${control}`)
+  check(html.includes('workspace.request(') && !html.includes('await fetch('), 'workspace must use browser-local transport')
+  const bundle = JSON.parse(read(join(dist, 'demos/workspace/engine.json')))
+  for (const name of ['blocks.py', 'workspace.py', 'markdown.py', 'storage.py']) check(bundle[name] === read(join(repo, 'mddb', name)), `workspace engine drift: ${name}`)
+}
+for (const name of ['client.mjs','worker.mjs','transport.mjs','bridge.py','runtime/pyodide.mjs','runtime/pyodide.asm.mjs','runtime/pyodide.asm.wasm','runtime/python_stdlib.zip']) check(existsSync(join(dist,'demos/workspace',name)), `workspace runtime missing ${name}`)
+const homepage = read(pagePath('/'))
+check(homepage.includes('复制给我的 AI') && homepage.includes('给 AI 的接入提示词预览'), 'home must offer previewed AI handoff prompt')
+check(homepage.includes('mddb skill install --target .agents/skills') && homepage.includes('https://mddb.peiiii.com/llms.txt'), 'home handoff must contain install and authoritative discovery links')
+check(read(join(site,'.vitepress/theme/AIOnboarding.vue')).includes('var(--vp-button-brand-bg)'), 'home copy action must reuse contrast-verified button colors')
+
 // 2. Internal links and anchors -------------------------------------------------
 const ids = new Map()
 const idsOf = (file) => {

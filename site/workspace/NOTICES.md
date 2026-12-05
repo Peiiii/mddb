@@ -1,0 +1,3 @@
+# Browser workspace runtime
+
+The unmodified Pyodide 314.0.8 runtime is self-hosted from the pinned npm package. Upstream source and build instructions: https://github.com/pyodide/pyodide/tree/314.0.8 . Pyodide is distributed under MPL-2.0; the license is in runtime/licenses/pyodide-MPL-2.0.txt. Its Python runtime includes CPython (license in runtime/licenses/CPython.txt), built with Emscripten; upstream sources and notices are available from https://github.com/python/cpython/tree/3.14 and https://github.com/emscripten-core/emscripten . The upstream Pyodide README is preserved under runtime/README.md. Browser storage/transport adapters and MDDB source remain under this repository's MIT license. No upstream runtime files are modified.

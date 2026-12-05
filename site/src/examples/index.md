@@ -1,5 +1,9 @@
 # 示例概览
 
+<a class="demo-launch" href="/demos/workspace/" target="_self">打开完整可编辑工作空间 →</a>
+
+直接体验文档创建和导入、managed 列表、待办增删改、多视图表格、预览保存、撤销与 Markdown 导出。这里复用本机工作空间的界面和真实 Python 引擎；数据只保存在当前浏览器，刷新后仍在。下面三个案例用于补充展示报告与特定流程。
+
 仓库的 [`examples/`](https://github.com/Peiiii/mddb/tree/main/examples) 目录包含三个小应用。它们展示同一个思路：**一份 Markdown 文件同时是数据源、可查询的数据库和应用的后端**。所有数据都是 **合成的演示数据**。
 
 | 示例 | 展示什么 | 数据文件 |

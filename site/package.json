@@ -11,15 +11,20 @@
     "dev": "vitepress dev",
     "build": "vitepress build",
     "preview": "vitepress preview --port 4173",
-    "check": "node scripts/check-site.mjs && npm run test:demos",
+    "check": "node scripts/check-site.mjs && npm run typecheck && npm run test:demos && npm run test:workspace",
     "verify": "npm run build && npm run check",
     "deploy:dry-run": "wrangler deploy --dry-run",
     "deploy": "wrangler deploy",
-    "test:demos": "node --test demos/model.test.mjs"
+    "test:demos": "node --test demos/model.test.mjs",
+    "test:workspace": "node --test workspace/*.test.mjs",
+    "typecheck": "vue-tsc --noEmit"
   },
   "devDependencies": {
     "minisearch": "7.2.0",
+    "pyodide": "314.0.8",
+    "typescript": "5.9.3",
     "vitepress": "1.6.4",
+    "vue-tsc": "3.1.8",
     "wrangler": "4.171.0"
   }
 }

@@ -16,7 +16,7 @@ export default defineConfig({
   srcDir: 'src',
   cleanUrls: true,
   // These standalone HTML pages are generated at buildEnd; check-site resolves them.
-  ignoreDeadLinks: [/^\/demos\/(?:project-board|expense-report|retrieval-lab)\/(?:index)?$/],
+  ignoreDeadLinks: [/^\/demos\/(?:workspace|project-board|expense-report|retrieval-lab)\/(?:index)?$/],
   lastUpdated: false,
   sitemap: { hostname: siteUrl },
   // Raw Skill, contracts and llms.txt for AI agents, copied from canonical
@@ -24,6 +24,7 @@ export default defineConfig({
   buildEnd: ({ outDir }) => {
     writeAiFiles(outDir)
     execFileSync(process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3'), [resolve('scripts/build-demos.py'), outDir], { stdio: 'inherit' })
+    execFileSync(process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3'), [resolve('scripts/build-workspace.py'), outDir], { stdio: 'inherit' })
   },
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/logo.svg' }],

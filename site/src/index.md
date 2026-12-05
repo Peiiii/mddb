@@ -12,11 +12,11 @@ hero:
     alt: MDDB
   actions:
     - theme: brand
-      text: 快速开始
-      link: /guide/quickstart
+      text: 打开在线工作空间
+      link: https://mddb.peiiii.com/demos/workspace/
     - theme: alt
-      text: 在线体验
-      link: /examples/
+      text: 查看使用文档
+      link: /guide/introduction
     - theme: alt
       text: Agent 与 Skill
       link: /guide/agent
