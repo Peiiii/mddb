@@ -1,4 +1,22 @@
-# Alpha verification
+# Release verification
+
+## Stable 0.1.0 (passed)
+
+[Release v0.1.0](https://github.com/Peiiii/mddb/releases/tag/v0.1.0) is a normal GitHub Release and the current GitHub Latest Release. npm `latest` resolves to `0.1.0`; users install it with `npm install -g @peiiii/mddb`. Python and npm versions are both `0.1.0`. Source tag: `427a72eb277c0152ba189f277fe5dea15d74f3be`.
+
+- [Candidate CI 47521394526](https://github.com/Peiiii/mddb/actions/runs/47521394526) and the compatibility jobs in [Publish run 47521545504](https://github.com/Peiiii/mddb/actions/runs/47521545504) passed on macOS/Linux, Python 3.10/3.14 and Node 18/22/24. Each job ran 39 Python tests, the CLI specification smoke, two npm launcher tests, distribution builds and isolated wheel/npm file/Skill/workspace/API replay.
+- The stable package was published through the existing GitHub Actions OIDC trust with provenance, no personal npm publishing token and no interactive login. Its attestation identifies the tagged source commit, repository and `.github/workflows/publish.yml`. The GitHub Release is neither draft nor prerelease.
+- The publishing job performed a cold anonymous install using the **bare package name**, checked the installed version and replayed file read/preview/save/read-back, protected Skill installation, packaged workspace/API and preview/stale-revision rejection. The public [registry verification receipt](https://github.com/Peiiii/mddb/releases/download/v0.1.0/registry-verification.json) records `install_spec: @peiiii/mddb` and version `0.1.0`. An independent local replay with a new empty config/cache also passed all four scenarios.
+- All five public Release attachments were downloaded anonymously. Their SHA-256 checksums were checked, and the npm archive SHA-512 matched the registry receipt and public provenance subject. The wheel, source/npm archives, receipt and [SHA256SUMS](https://github.com/Peiiii/mddb/releases/download/v0.1.0/SHA256SUMS) came from the automatic workflow.
+- The first publishing attempt caught a stale default install returning the older Alpha even after version/alias metadata had updated; it did not run scenarios against or accept that version. Attempt 2 passed after npm propagation, without another publish or login. The verifier on main now retries stale default resolution with a fresh config/cache, handles bounded transient metadata failures and immediately rejects access-denied responses. A regression covers transient failure → stale package → correct package, proving that only the correct package is replayed. All 40 local tests and the four jobs in [CI run 47522132374](https://github.com/Peiiii/mddb/actions/runs/47522132374) passed after this automation fix.
+
+Stable npm integrity:
+
+```text
+sha512-suoq9u9T1kr6tjBHEpwPMmQv8WHzkopHoX2Ba9THTmJv3WhOqyg7EdJ9sMFX9b91uEl3sV6jqL514oMTTgXzuQ==
+```
+
+Stable designation changes the release channel, not the documented supported scope: single-file local use, supported Markdown structures, macOS/Linux and Python 3.10+. Python wheels remain distributed on GitHub Releases; PyPI publication has not occurred.
 
 ## Alpha 2: trusted automated publication (passed)
 
@@ -56,6 +74,6 @@ The npm-format archive is installable independently of npm registry publication.
 
 ## Boundaries
 
-The workspace interface is currently Chinese. Native Windows, full CommonMark editing, cross-file transactions and multi-user internet hosting are outside this Alpha. The prototype browser checks exercised prompt preview and explicit-copy feedback, but did not establish cross-application clipboard read-back. Examples are synthetic; no real retrieval evaluation or financial processing is claimed.
+The workspace interface is currently Chinese. Native Windows, full CommonMark editing, cross-file transactions and multi-user internet hosting are outside the supported release scope. The prototype browser checks exercised prompt preview and explicit-copy feedback, but did not establish cross-application clipboard read-back. Examples are synthetic; no real retrieval evaluation or financial processing is claimed.
 
-Implementation review found no remaining release-blocking code issue. Product-specific fixes and compatibility checks are kept in the existing code and CI owners; no global agent rule was added. RELEASE-01 through RELEASE-07 are verified, including actual OIDC publication and cold public installation for Alpha 2.
+Implementation review found no remaining release-blocking code issue. Product-specific fixes and compatibility checks are kept in the existing code and CI owners; no global agent rule was added. RELEASE-01 through RELEASE-09 are verified for stable 0.1.0, including actual OIDC publication, default anonymous installation and non-prerelease distribution. The Alpha sections above remain historical baseline evidence.

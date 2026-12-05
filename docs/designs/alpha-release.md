@@ -1,6 +1,6 @@
 # Public release contract
 
-Status: stable `0.1.0` candidate in verification. Alpha 2 remains the verified published baseline; its evidence is retained in `docs/release-verification.md`.
+Status: stable `0.1.0` is public on npm `latest` and GitHub Latest Release. RELEASE-01 through RELEASE-09 passed; evidence and prior Alpha history are retained in `docs/release-verification.md`.
 
 Result: a public, installable CLI, local workspace and Agent Skill with reproducible examples. The public repository is the product source owner. Private exploration specifications, browser records, credentials and user runtime documents are not release inputs.
 
@@ -35,14 +35,14 @@ The design reuses the same core and OIDC workflow. Coordinate Python/npm version
 
 | Required ID | Required | Status | Current evidence / completion gate |
 | --- | --- | --- | --- |
-| RELEASE-01 | true | stale | 39 local tests, CLI and npm smoke passed; remote stable matrix is pending. |
-| RELEASE-02 | true | passed | Local stable wheel/npm builds and isolated installation replay passed. CI will rebuild from the tagged commit. |
-| RELEASE-03 | true | passed | Installed stable wheel and npm workspace/API preview-save-read-back and stale-revision checks passed. |
-| RELEASE-04 | true | passed | Both stable distributions passed protected Skill installation and file read/preview/save/read-back. |
-| RELEASE-05 | true | passed | English/Chinese installation docs, launcher wording, metadata and local links reviewed; no capability expansion is claimed. |
-| RELEASE-06 | true | not-run | Public stable package and GitHub assets are retrieved and verified. |
-| RELEASE-07 | true | not-run | Publish the stable tag through the existing OIDC identity without personal login. |
-| RELEASE-08 | true | not-run | Python/npm version `0.1.0`, npm `latest`, and a non-prerelease GitHub Release agree. |
-| RELEASE-09 | true | not-run | Bare `npm install @peiiii/mddb` resolves `0.1.0` anonymously and passes file/Skill/workspace/API replay. |
+| RELEASE-01 | true | passed | Candidate CI 47521394526 and Publish 47521545504 passed all four compatibility jobs, each with 39 tests and CLI/npm smoke. |
+| RELEASE-02 | true | passed | Tagged stable wheel/npm artifacts built and installed outside the checkout in all CI environments. |
+| RELEASE-03 | true | passed | Stable installed workspace/API, preview/save/read-back and stale-revision checks passed in CI and independent local registry replay. |
+| RELEASE-04 | true | passed | Stable wheel/npm and public default installation passed Skill protection and file scenarios. |
+| RELEASE-05 | true | passed | Normal installation docs, package metadata, wording and links reviewed; documented local-use scope retained. |
+| RELEASE-06 | true | passed | Five public Release assets anonymously retrieved; checksums, npm integrity and provenance source verified. |
+| RELEASE-07 | true | passed | Stable Publish run 47521545504 passed using existing OIDC trust with no interactive login or personal npm token. |
+| RELEASE-08 | true | passed | Python/npm `0.1.0`, public npm `latest` and non-prerelease GitHub Latest Release `v0.1.0` agree. |
+| RELEASE-09 | true | passed | Cold bare-package install resolved `0.1.0`; all four scenarios passed in CI and independent local replay. |
 
 The previous core evidence remains useful baseline evidence; it does not replace the new distribution and channel checks. Review: the candidate changes packaging/release verification and documentation, not runtime storage or user files. The stable default must be proved before completion.
