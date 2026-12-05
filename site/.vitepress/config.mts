@@ -1,9 +1,10 @@
 import { defineConfig } from 'vitepress'
 import { searchOptions, tokenize } from './search-tokenize.mjs'
+import { SITE_URL, writeAiFiles } from './ai-files.mjs'
 
 const repo = 'https://github.com/Peiiii/mddb'
 const npm = 'https://www.npmjs.com/package/@peiiii/mddb'
-const siteUrl = 'https://mddb-docs.15353764479037.workers.dev'
+const siteUrl = SITE_URL
 
 export default defineConfig({
   lang: 'zh-CN',
@@ -14,8 +15,12 @@ export default defineConfig({
   cleanUrls: true,
   lastUpdated: false,
   sitemap: { hostname: siteUrl },
+  // Raw Skill, contracts and llms.txt for AI agents, copied from canonical
+  // repository files into the build output (see ai-files.mjs).
+  buildEnd: ({ outDir }) => writeAiFiles(outDir),
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/logo.svg' }],
+    ['link', { rel: 'alternate', type: 'text/plain', href: '/llms.txt', title: 'llms.txt' }],
     ['meta', { name: 'theme-color', content: '#16634d' }],
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:title', content: 'MDDB 文档' }],
@@ -36,6 +41,7 @@ export default defineConfig({
         text: 'v0.1.0',
         items: [
           { text: 'npm：@peiiii/mddb', link: npm },
+          { text: 'llms.txt（AI 索引）', link: `${siteUrl}/llms.txt` },
           { text: 'GitHub Releases', link: `${repo}/releases` },
           { text: '贡献指南', link: `${repo}/blob/main/CONTRIBUTING.md` },
           { text: 'English README', link: `${repo}#readme` }
@@ -128,6 +134,7 @@ function guideSidebar() {
       text: 'Agent 协作',
       items: [
         { text: 'Agent 与 Skill', link: '/guide/agent' },
+        { text: 'AI 访问与 Skill 安装', link: '/guide/ai-access' },
         { text: '预览、保存与版本冲突', link: '/guide/safe-writes' }
       ]
     },

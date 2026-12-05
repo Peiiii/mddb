@@ -69,6 +69,10 @@ mddb query notebook.md 'SELECT status FROM tasks WHERE id=1' --format json    # 
 
 继续阅读 [快速开始](/guide/quickstart)，或者直接 [启动本机工作空间](/guide/workspace)。
 
+::: tip 给 AI Agent
+把 [`https://mddb.peiiii.com/llms.txt`](https://mddb.peiiii.com/llms.txt) 交给 Agent：它索引了原始 Skill、CLI 约定和资源 API 约定。详见 [AI 访问与 Skill 安装](/guide/ai-access)。
+:::
+
 ::: info 这个网站只提供文档
 本站是公开的静态文档。MDDB 的工作空间与资源 API 运行在你自己的电脑上（默认 `http://127.0.0.1:8772`），本站不会接收、存储或代理你的任何文档。
 :::

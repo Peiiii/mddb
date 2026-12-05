@@ -13,6 +13,7 @@ import { dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import MiniSearch from 'minisearch'
 import { searchOptions, tokenize } from '../.vitepress/search-tokenize.mjs'
+import { SITE_URL, aiFiles, llmsTxt } from '../.vitepress/ai-files.mjs'
 
 const site = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const repo = resolve(site, '..')
@@ -69,6 +70,7 @@ const routes = [
   '/guide/agent',
   '/guide/safe-writes',
   '/guide/faq',
+  '/guide/ai-access',
   '/reference/cli',
   '/reference/resource-api',
   '/skill/',
@@ -270,8 +272,84 @@ const themeJs = themeChunk ? read(themeChunk) : ''
 check(themeJs.includes('".DocSearch-Button"') && themeJs.includes('preventScroll:!0'), 'search focus-return module missing from theme bundle')
 check(/enhanceApp\(\)\{typeof window<"u"&&\w+\(\)\}/.test(themeJs), 'search focus-return module not installed in enhanceApp')
 
-// 7. Privacy ------------------------------------------------------------------------
-const textual = files.filter((f) => /\.(html|js|css|xml|svg|txt|json)$|_headers$/.test(f))
+// 7. Required AI access gate ---------------------------------------------------------
+// Raw Skill/contract files and llms.txt must be byte-identical to canonical
+// repository files, served as UTF-8 text, and every link must resolve.
+const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const aiFail = (message) => fail(`[AI gate] ${message}`)
+const aiCheck = (ok, message) => {
+  checks++
+  if (!ok) aiFail(message)
+}
+const distFile = (path) => join(dist, ...path.split('/').filter(Boolean))
+const raw = aiFiles()
+aiCheck(raw.length >= 5, `expected Skill files plus two contracts, found ${raw.length}`)
+for (const [source, path] of raw) {
+  const built = distFile(path)
+  aiCheck(existsSync(built) && readFileSync(built).equals(readFileSync(join(repo, source))), `${path} missing or not byte-identical to ${source}`)
+}
+for (const required of ['skills/mddb/SKILL.md', 'skills/mddb/references/resources.md', 'docs/cli.md', 'docs/resource-api.md']) {
+  aiCheck(raw.some(([source]) => source === required), `${required} not published`)
+}
+const builtSkill = distFile('/skills/mddb/SKILL.md')
+aiCheck(existsSync(builtSkill) && read(builtSkill).startsWith('---\nname: mddb\n'), 'raw SKILL.md lost its frontmatter')
+for (const [source, path] of raw.filter(([source]) => source.endsWith('.md'))) {
+  for (const [, target] of read(join(repo, source)).matchAll(/\]\(([^)#]+)(#[^)]*)?\)/g)) {
+    if (/^[a-z]+:/.test(target)) continue
+    const resolved = new URL(target, `https://x${path}`).pathname
+    aiCheck(existsSync(distFile(resolved)), `${path}: relative link ${target} does not resolve on the site`)
+  }
+}
+
+const llmsPath = join(dist, 'llms.txt')
+const llms = existsSync(llmsPath) ? read(llmsPath) : ''
+aiCheck(llms === llmsTxt(), 'llms.txt missing or stale')
+aiCheck(/^# MDDB\n\n> /.test(llms), 'llms.txt must start with "# MDDB" and a summary blockquote')
+for (const [, path] of raw) aiCheck(llms.includes(`${SITE_URL}${path}`), `llms.txt does not link ${path}`)
+for (const fact of ['npm install -g @peiiii/mddb', 'Python 3.10+', 'Node.js 18+', 'not published on PyPI', 'Native Windows is not supported', '127.0.0.1:8772', '409']) {
+  aiCheck(llms.includes(fact), `llms.txt missing fact: ${fact}`)
+}
+const readme = read(join(repo, 'README.md'))
+aiCheck(readme.includes('npm install -g @peiiii/mddb') && readme.includes("pipx install 'git+https://github.com/Peiiii/mddb.git#v0.1.0'"), 'llms.txt install commands no longer match README.md')
+
+// Every absolute link to the site, in llms.txt and in pages, must exist in the build.
+const ownLinks = new Set()
+for (const content of [llms, ...htmlFiles.map(read)]) {
+  for (const [url] of content.matchAll(new RegExp(escapeRegExp(SITE_URL) + '[^\\s)"<>\'`&]*', 'g'))) ownLinks.add(url)
+}
+for (const url of ownLinks) {
+  const path = decodeURIComponent(new URL(url).pathname)
+  aiCheck(path === '/' || existsSync(distFile(path)) || Boolean(resolveRoute(path)), `link ${url} does not exist in the build`)
+}
+const aiPage = text(body('/guide/ai-access'))
+for (const [, path] of [...raw, ['', '/llms.txt']]) aiCheck(aiPage.includes(path), `/guide/ai-access does not mention ${path}`)
+aiCheck(read(pagePath('/')).includes('rel="alternate" type="text/plain" href="/llms.txt"'), 'pages do not advertise llms.txt')
+
+const headers = read(join(dist, '_headers'))
+// A rule block: the path line, then indented header lines, one of them the Content-Type.
+const headerRule = (path, type) =>
+  new RegExp(`^${escapeRegExp(path)}\\r?\\n(?:  .*\\r?\\n)*?  Content-Type: ${escapeRegExp(type)}; charset=utf-8`, 'm').test(headers)
+aiCheck(headerRule('/llms.txt', 'text/plain'), '_headers: llms.txt must be text/plain; charset=utf-8')
+aiCheck(headerRule('/docs/*', 'text/markdown'), '_headers: /docs/* must be text/markdown; charset=utf-8')
+aiCheck(headerRule('/skills/mddb/SKILL.md', 'text/markdown'), '_headers: SKILL.md must be text/markdown; charset=utf-8')
+aiCheck(headerRule('/skills/mddb/references/*', 'text/markdown'), '_headers: Skill references must be text/markdown; charset=utf-8')
+aiCheck(headerRule('/skills/mddb/agents/*', 'text/yaml'), '_headers: Skill agent metadata must be text/yaml; charset=utf-8')
+for (const [, path] of raw) {
+  const covered = ['/docs/', '/skills/mddb/references/', '/skills/mddb/agents/'].some((prefix) => path.startsWith(prefix)) || path === '/skills/mddb/SKILL.md'
+  aiCheck(covered, `_headers has no Content-Type rule covering ${path}`)
+}
+
+// Custom domain only; no leftover workers.dev hostname.
+const wrangler = JSON.parse(read(join(site, 'wrangler.jsonc')).replace(/^\s*\/\/.*$/gm, ''))
+aiCheck(wrangler.workers_dev === false, 'wrangler.jsonc: workers_dev must be false')
+aiCheck(JSON.stringify(wrangler.routes) === JSON.stringify([{ pattern: new URL(SITE_URL).host, custom_domain: true }]), `wrangler.jsonc: routes must be the ${new URL(SITE_URL).host} custom domain`)
+for (const file of [...files, join(repo, 'README.md'), join(repo, 'README.zh-CN.md'), join(site, 'README.md')]) {
+  if (/\.(html|js|xml|txt|md|ya?ml)$/.test(file)) aiCheck(!read(file).includes('workers.dev'), `${relative(repo, file)} still references workers.dev`)
+}
+const aiGateFailures = failures.filter((f) => f.startsWith('[AI gate]')).length
+
+// 8. Privacy ------------------------------------------------------------------------
+const textual = files.filter((f) => /\.(html|js|css|xml|svg|txt|json|md|ya?ml)$|_headers$/.test(f))
 const forbidden = [
   [/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.(?:com|net|org|io|cn|dev)\b/, 'email address'],
   [/[A-Za-z]:\\Users\\|\/Users\/[a-z]|\/home\/[a-z]/i, 'local machine path'],
@@ -290,8 +368,10 @@ checks += textual.length
 
 if (failures.length) {
   console.error(`Site check failed (${failures.length} of ${checks}):`)
+  if (aiGateFailures) console.error(`Required AI access gate FAILED (${aiGateFailures} findings, marked [AI gate]).`)
   for (const f of failures) console.error(`  - ${f}`)
   process.exit(1)
 }
 console.log(`Brand button contrast:\n  ${contrastReport.join('\n  ')}`)
+console.log(`AI access gate OK: ${raw.length} raw files + llms.txt, ${ownLinks.size} site URLs resolved.`)
 console.log(`Site check OK: ${routes.length} pages, ${links} internal links, ${commands.size} CLI commands, ${flags.size} flags, ${actions.length} resource actions, ${checks} checks.`)
