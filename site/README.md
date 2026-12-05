@@ -14,7 +14,7 @@ The site works on Windows, macOS and Linux (Node.js 20+). The MDDB engine it doc
 | `.vitepress/theme/` | Default theme with MDDB colors, AA brand buttons, always-visible copy buttons on touch/narrow screens, and `search-focus.ts` (returns focus to the search trigger when search is dismissed) |
 | `scripts/check-site.mjs` | Post-build checks (see below) |
 | `wrangler.jsonc` | Worker `mddb-docs`, assets from `.vitepress/dist`, real 404 page |
-| `ci/docs-site.yml` | GitHub Actions workflow (clean install, build, check, deploy dry run). Install it with `git mv site/ci/docs-site.yml .github/workflows/docs-site.yml` using a credential that has the `workflow` scope; the release workflows are unaffected. |
+| `../.github/workflows/docs-site.yml` | Active GitHub Actions workflow: clean install, build, site checks and deploy dry run; separate from the npm release workflow. |
 
 ## Single source for contracts
 
