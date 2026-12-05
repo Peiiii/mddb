@@ -54,6 +54,25 @@ class InstalledVerification:
         assert skill.read_text() == 'User changes must survive'
         return {'file_read_preview_write_verify': 'passed', 'skill_install_protection': 'passed'}
 
+    def startup_diagnostics(self):
+        """On failure only, get a timed Python stack from the installed package."""
+        cli = Path(self.cli[0]).resolve()
+        bootstrap = 'import faulthandler,sys;faulthandler.dump_traceback_later(5);'
+        if cli.suffix == '.js':
+            python = sys.executable
+            bootstrap += 'sys.path.insert(0,sys.argv.pop(1));'
+            prefix = [str(cli.parents[1])]
+        else:
+            python = str(cli.parent / 'python')
+            prefix = []
+        bootstrap += 'from mddb.cli import main;sys.exit(main())'
+        command = [python, '-I', '-c', bootstrap] + prefix + ['workspace', '--directory', 'workspace', '--port', '0']
+        try:
+            result = subprocess.run(command, cwd=self.directory, env=self.env, capture_output=True, text=True, timeout=8)
+            return result.stdout + result.stderr
+        except subprocess.TimeoutExpired as error:
+            return ''.join(part.decode(errors='replace') if isinstance(part, bytes) else (part or '') for part in (error.stdout, error.stderr))
+
     def workspace_flow(self):
         process = subprocess.Popen(self.cli + ['workspace', '--directory', 'workspace', '--seed', '--port', '0'], cwd=self.directory, env=self.env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
         lines = queue.Queue()
@@ -103,6 +122,7 @@ class InstalledVerification:
             process.terminate()
             _, stderr = process.communicate(timeout=10)
             print(f'Workspace startup diagnostics ({self.cli[0]}): {stderr}', file=sys.stderr)
+            print(self.startup_diagnostics(), file=sys.stderr)
             raise
         finally:
             if process.poll() is None:

@@ -6,6 +6,7 @@ from pathlib import Path
 import tempfile
 import threading
 import unittest
+from unittest.mock import patch
 from urllib.request import Request,urlopen
 from urllib.error import HTTPError
 from mddb import view
@@ -47,6 +48,10 @@ class HTTP(unittest.TestCase):
         self.file.write_text(DOC.replace('DRAFT','READY')); self.assertEqual(self.request()[1]['meta']['status'],'READY')
         self.file.write_bytes(b'\xff'); self.assertEqual(self.request()[0],422)
         self.file.write_text(DOC); self.assertEqual(self.request()[0],200); self.assertEqual(self.request('/bad')[0],404); self.assertEqual(self.request('/api/save',{})[0],405)
+    def test_VIEW_03_loopback_startup_without_reverse_dns(self):
+        with patch('socket.getfqdn', side_effect=AssertionError('A loopback service must not require reverse DNS')):
+            self.start()
+            self.assertEqual(self.request()[0],200)
     def setup_lab(self):
         self.file.write_bytes((ROOT/'examples/retrieval-lab/evaluation.md').read_bytes()); self.start(lab.Handler)
     def action(self,body,save=True,revision=None):

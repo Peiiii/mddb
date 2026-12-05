@@ -2,6 +2,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from socketserver import TCPServer
 from .namespace import Namespace
 from .storage import Snapshot
 
@@ -60,8 +61,15 @@ class PreviewHandler(BaseHTTPRequestHandler):
     def do_POST(self): self.send(405,{'error':'read-only preview'})
     do_PUT=do_DELETE=do_PATCH=do_POST
 
+class LocalHTTPServer(ThreadingHTTPServer):
+    def server_bind(self):
+        # HTTPServer normally calls getfqdn() here. A local document service
+        # must start without depending on the host's reverse-DNS resolver.
+        TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
+
 def server(source,template,host='127.0.0.1',port=8765,handler=PreviewHandler):
-    result=ThreadingHTTPServer((host,port),handler); result.source=Path(source).resolve(); result.template=Path(template).resolve()
+    result=LocalHTTPServer((host,port),handler); result.source=Path(source).resolve(); result.template=Path(template).resolve()
     return result
 
 def run(http):
