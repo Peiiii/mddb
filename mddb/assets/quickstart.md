@@ -13,7 +13,7 @@ Ship a small, verifiable first release.
 
 <!-- mddb:object name=goals format=json -->
 ```json
-{"limits":{"target_ms":300},"release":"alpha"}
+{"limits":{"target_ms":300},"release":"demo"}
 ```
 
 ## Tasks

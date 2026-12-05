@@ -10,7 +10,7 @@ class PythonCLI {
   python = () => {
     if (!["darwin", "linux"].includes(process.platform))
       throw new Error(
-        "This Alpha supports macOS and Linux. Windows users can use WSL.",
+        "MDDB supports macOS and Linux. Windows users can use WSL.",
       );
     const candidates = process.env.MDDB_PYTHON
       ? [process.env.MDDB_PYTHON]

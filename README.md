@@ -6,24 +6,24 @@ Keep the original file in your editor and Git. MDDB projects tables into an in-m
 
 [中文](README.zh-CN.md) · [CLI and format](docs/cli.md) · [Resource API](docs/resource-api.md) · [Agent Skill](skills/mddb/SKILL.md) · [Examples](examples/README.md)
 
-## Install the Alpha
+## Install
 
-Requires **Python 3.10+ on macOS or Linux**. The npm launcher additionally requires Node.js 18+. Windows users can use WSL; native Windows is not supported in this Alpha.
+Requires **Python 3.10+ on macOS or Linux**. The npm launcher additionally requires Node.js 18+. Windows users can use WSL; native Windows is not supported in this release.
 
-Install the public npm Alpha:
+Install from npm:
 
 ```sh
-npm install -g @peiiii/mddb@alpha
+npm install -g @peiiii/mddb
 mddb --version
 ```
 
 Or install the Python distribution from the same source:
 
 ```sh
-pipx install 'git+https://github.com/Peiiii/mddb.git#v0.1.0-alpha.2'
+pipx install 'git+https://github.com/Peiiii/mddb.git#v0.1.0'
 ```
 
-Versioned wheel and npm archives are attached to [GitHub Releases](https://github.com/Peiiii/mddb/releases). The npm package name is `@peiiii/mddb`, and the Python distribution name is `mddb-agent`. The npm Alpha is published to the public registry. Python wheels are available on GitHub Releases; PyPI publication has not occurred. Source installation is also available with `npm install -g git+https://github.com/Peiiii/mddb.git#v0.1.0-alpha.2`. This project is independent of the existing unscoped npm package named `mddb`.
+Versioned wheel and npm archives are attached to [GitHub Releases](https://github.com/Peiiii/mddb/releases). The npm package name is `@peiiii/mddb`, and the Python distribution name is `mddb-agent`. Stable releases use npm’s default `latest` channel. Python wheels are available on GitHub Releases; PyPI publication has not occurred. Source installation is also available with `npm install -g git+https://github.com/Peiiii/mddb.git#v0.1.0`. This project is independent of the existing unscoped npm package named `mddb`.
 
 ## Try it in a minute
 
@@ -79,7 +79,7 @@ Clone the repository and run `python3 examples/serve.py` for a project board, ex
 
 ## Boundaries
 
-This is an **Alpha** for a single UTF-8 file, small datasets and low concurrency. SQL tables support inferred or explicit scalar types, primary-key validation, JOIN, INSERT/UPSERT, UPDATE, DELETE and ADD COLUMN. Empty cells become NULL. General SQLite schema changes are not all persistable in Markdown.
+This release supports a single UTF-8 file, small datasets and low concurrency. SQL tables support inferred or explicit scalar types, primary-key validation, JOIN, INSERT/UPSERT, UPDATE, DELETE and ADD COLUMN. Empty cells become NULL. General SQLite schema changes are not all persistable in Markdown.
 
 Writes check the source hash and inode, lock and atomically replace the file. An editor that ignores these locks can still race in the final check-to-replace window. There are no cross-file transactions, persistent indexes, multi-user permissions or complete CommonMark editing guarantees. Keep important files in version control.
 

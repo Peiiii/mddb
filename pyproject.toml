@@ -13,7 +13,7 @@ license-files = ["LICENSE"]
 authors = [{name = "Peiiii"}]
 keywords = ["markdown", "database", "cli", "agents", "sql"]
 classifiers = [
-  "Development Status :: 3 - Alpha",
+  "Development Status :: 5 - Production/Stable",
   "Operating System :: POSIX :: Linux",
   "Operating System :: MacOS",
   "Programming Language :: Python :: 3",

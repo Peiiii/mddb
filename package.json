@@ -1,6 +1,6 @@
 {
   "name": "@peiiii/mddb",
-  "version": "0.1.0-alpha.2",
+  "version": "0.1.0",
   "description": "Query and edit Markdown in place with SQL, structured blocks, and optimistic writes.",
   "type": "module",
   "bin": {
@@ -42,7 +42,7 @@
   ],
   "publishConfig": {
     "access": "public",
-    "tag": "alpha",
+    "tag": "latest",
     "registry": "https://registry.npmjs.org/"
   },
   "scripts": {

@@ -60,7 +60,7 @@ Published to npm with GitHub Actions OIDC, without a stored personal npm token o
 
 [Verified workflow]({run_url}) ran the compatibility matrix, built and installed both distributions, published with provenance, and verified a cold anonymous registry installation including file/Skill and local API read/write checks. The release includes wheel, source/npm archives, SHA-256 checksums and the registry verification receipt. Python wheels are distributed here; PyPI publication has not occurred.
 
-Requires Python 3.10+ on macOS/Linux; the npm launcher also requires Node.js 18+. This is a single-file, small-data Alpha with a loopback-only workspace.
+Requires Python 3.10+ on macOS/Linux; the npm launcher also requires Node.js 18+. This release supports single-file, small-data local use with a loopback-only workspace.
 
 Prepared by an AI coding assistant and published automatically by GitHub Actions on the repository owner's authorization.
 ''')

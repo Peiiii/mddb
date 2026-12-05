@@ -13,6 +13,19 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 from publish_release import Release
 from verify_registry import RegistryVerification
+from check_release import check_versions
+
+
+class ReleaseChannels(unittest.TestCase):
+    def test_stable_versions_require_the_default_channel(self):
+        check_versions('0.1.0', {'version': '0.1.0', 'publishConfig': {'tag': 'latest'}})
+        with self.assertRaisesRegex(AssertionError, 'latest'):
+            check_versions('0.1.0', {'version': '0.1.0', 'publishConfig': {'tag': 'alpha'}})
+
+    def test_prereleases_cannot_replace_the_default_channel(self):
+        check_versions('0.1.0a2', {'version': '0.1.0-alpha.2', 'publishConfig': {'tag': 'alpha'}})
+        with self.assertRaisesRegex(AssertionError, 'alpha'):
+            check_versions('0.1.0a2', {'version': '0.1.0-alpha.2', 'publishConfig': {'tag': 'latest'}})
 
 
 class RegistryPropagation(unittest.TestCase):

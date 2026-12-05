@@ -7,11 +7,17 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def check_versions(version, package):
+    assert package['version'] == version.replace('a', '-alpha.'), 'Python/npm versions disagree'
+    channel = 'alpha' if '-' in package['version'] else 'latest'
+    assert package['publishConfig']['tag'] == channel, f'This version must publish to {channel}'
+
+
 def main():
     module = ast.parse((ROOT / 'mddb/__init__.py').read_text())
     version = next(ast.literal_eval(n.value) for n in module.body if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == '__version__' for t in n.targets))
     package = json.loads((ROOT / 'package.json').read_text())
-    assert package['version'] == version.replace('a', '-alpha.'), 'Python/npm versions disagree'
+    check_versions(version, package)
     assert not package.get('dependencies'), 'The launcher must remain npm dependency-free'
     for relative in ('LICENSE', 'README.md', 'README.zh-CN.md', 'mddb/assets/quickstart.md', 'mddb/assets/workspace/index.html', 'skills/mddb/SKILL.md'):
         assert (ROOT / relative).is_file(), f'Missing distribution input: {relative}'

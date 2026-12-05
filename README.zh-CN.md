@@ -6,14 +6,14 @@ Markdown 是唯一持久来源。表格在每次操作时投影到内存 SQLite�
 
 [English](README.md) · [CLI 与格式](docs/cli.md) · [资源 API](docs/resource-api.md) · [Skill](skills/mddb/SKILL.md)
 
-## 安装 Alpha
+## 安装
 
 需要 macOS/Linux、Python 3.10+。npm 入口另需 Node.js 18+；npm 不会替你安装 Python。Windows 可使用 WSL，首版不支持原生 Windows。
 
 ```sh
-npm install -g @peiiii/mddb@alpha
+npm install -g @peiiii/mddb
 # 或 Python 独立应用安装：
-pipx install 'git+https://github.com/Peiiii/mddb.git#v0.1.0-alpha.2'
+pipx install 'git+https://github.com/Peiiii/mddb.git#v0.1.0'
 
 mddb --version
 mddb init notebook.md
@@ -23,7 +23,7 @@ mddb exec notebook.md "UPDATE tasks SET status='DONE' WHERE id=1"
 mddb query notebook.md 'SELECT status FROM tasks WHERE id=1' --format json
 ```
 
-版本化 wheel 和 npm 压缩包见 [GitHub Releases](https://github.com/Peiiii/mddb/releases)。npm 包名为 `@peiiii/mddb`，Python 分发名为 `mddb-agent`；npm Alpha 已发布到公共注册表；Python wheel 从 GitHub Releases 下载，尚未发布到 PyPI。
+版本化 wheel 和 npm 压缩包见 [GitHub Releases](https://github.com/Peiiii/mddb/releases)。npm 包名为 `@peiiii/mddb`，Python 分发名为 `mddb-agent`；正式版使用 npm 默认的 `latest` 通道；Python wheel 从 GitHub Releases 下载，尚未发布到 PyPI。
 
 ## 安装 Skill 与打开界面
 

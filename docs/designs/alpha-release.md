@@ -1,6 +1,6 @@
-# Alpha release contract
+# Public release contract
 
-Status: RELEASE-01 through RELEASE-07 passed. Alpha 2 is public on npm and GitHub, published through GitHub Actions OIDC with verified provenance, cold anonymous installation and automatic release assets. Current release: Python `0.1.0a2`, npm/Git tag `0.1.0-alpha.2` / `v0.1.0-alpha.2`.
+Status: stable `0.1.0` candidate in verification. Alpha 2 remains the verified published baseline; its evidence is retained in `docs/release-verification.md`.
 
 Result: a public, installable CLI, local workspace and Agent Skill with reproducible examples. The public repository is the product source owner. Private exploration specifications, browser records, credentials and user runtime documents are not release inputs.
 
@@ -17,7 +17,7 @@ Result: a public, installable CLI, local workspace and Agent Skill with reproduc
 
 Reuse the standard-library Python engine. npm is a dependency-free Node launcher which starts this same bundled core and clearly requires Python. Move the local workspace/assets into the Python package; keep domain examples outside the engine. The Skill is authored once under `skills/mddb` and included in both distributions. Keep loopback-only service defaults, list/table type separation, source-byte protection and revision conflicts.
 
-Target is Alpha, not cross-file transactions, full Markdown editing, multiplayer hosting or native Windows support. Build and test before public pushes/releases. The release is MIT licensed. Publishing and account sign-in are explicitly authorized for this release; platform-enforced human authentication remains an external dependency.
+The supported scope is single-file local use with the documented parser and API; cross-file transactions, full Markdown editing, multiplayer hosting and native Windows support are not provided by this release. Build and test before public pushes/releases. The release is MIT licensed. Publishing and account sign-in are explicitly authorized for this release; platform-enforced human authentication remains an external dependency.
 
 ## Checkpoints
 
@@ -26,3 +26,23 @@ Work started 2026-12-05 19:01 Asia/Shanghai. Owner: current assistant. First che
 ## No repeated publisher login (2026-12-05 user requirement)
 
 RELEASE-07: normal future releases use GitHub Actions OIDC from `Peiiii/mddb`, `publish.yml`, environment `npm-publish`, restricted to version tags. No stored personal npm token, interactive npm login or device approval is part of an ordinary release. Configure the trust once with the current account session and verify it through a real Alpha 2 publication, public provenance, cold anonymous registry installation and automatic GitHub release assets. A configuration or whoami result alone does not satisfy this gate.
+
+## Active stable release acceptance
+
+Contract ID: `mddb-public-release`. Parent goal: install and use the normal public MDDB release without opting into a prerelease channel or repeating publisher login. Revision: 2, user-confirmed scope change on 2026-12-05 (“就正常的不行吗？”). Version `0.1.0` is the maintainer choice for the first normal release; it does not expand the documented local-use capabilities or claim support for unimplemented features.
+
+The design reuses the same core and OIDC workflow. Coordinate Python/npm versions, publish to `latest`, keep GitHub Release outside prerelease status, reject channel mistakes before packing, and prove default package resolution with empty npm configuration and a fresh cache. No manual login fallback, moving old tags or republishing immutable versions.
+
+| Required ID | Required | Status | Current evidence / completion gate |
+| --- | --- | --- | --- |
+| RELEASE-01 | true | stale | 39 local tests, CLI and npm smoke passed; remote stable matrix is pending. |
+| RELEASE-02 | true | passed | Local stable wheel/npm builds and isolated installation replay passed. CI will rebuild from the tagged commit. |
+| RELEASE-03 | true | passed | Installed stable wheel and npm workspace/API preview-save-read-back and stale-revision checks passed. |
+| RELEASE-04 | true | passed | Both stable distributions passed protected Skill installation and file read/preview/save/read-back. |
+| RELEASE-05 | true | passed | English/Chinese installation docs, launcher wording, metadata and local links reviewed; no capability expansion is claimed. |
+| RELEASE-06 | true | not-run | Public stable package and GitHub assets are retrieved and verified. |
+| RELEASE-07 | true | not-run | Publish the stable tag through the existing OIDC identity without personal login. |
+| RELEASE-08 | true | not-run | Python/npm version `0.1.0`, npm `latest`, and a non-prerelease GitHub Release agree. |
+| RELEASE-09 | true | not-run | Bare `npm install @peiiii/mddb` resolves `0.1.0` anonymously and passes file/Skill/workspace/API replay. |
+
+The previous core evidence remains useful baseline evidence; it does not replace the new distribution and channel checks. Review: the candidate changes packaging/release verification and documentation, not runtime storage or user files. The stable default must be proved before completion.
