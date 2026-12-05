@@ -7,10 +7,37 @@ import tarfile
 import tempfile
 import unittest
 from unittest.mock import patch
+from urllib.error import HTTPError
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 from publish_release import Release
+from verify_registry import RegistryVerification
+
+
+class RegistryPropagation(unittest.TestCase):
+    def test_metadata_does_not_imply_archive_availability(self):
+        with tempfile.TemporaryDirectory() as folder:
+            release = Release(folder)
+            release.archive.write_bytes(b'verified package bytes')
+            registry = RegistryVerification(folder)
+            metadata = {'dist': {'tarball': 'https://registry.npmjs.org/example.tgz'}}
+            with patch('verify_registry.urlopen', side_effect=HTTPError(metadata['dist']['tarball'], 404, 'Not propagated', {}, None)):
+                self.assertFalse(registry.tarball_ready(metadata))
+            with patch('verify_registry.urlopen', return_value=io.BytesIO(release.archive.read_bytes())):
+                self.assertTrue(registry.tarball_ready(metadata))
+            with patch('verify_registry.urlopen', return_value=io.BytesIO(b'different bytes')):
+                with self.assertRaisesRegex(AssertionError, 'archive differs'):
+                    registry.tarball_ready(metadata)
+
+    def test_access_denial_is_not_hidden_as_propagation(self):
+        with tempfile.TemporaryDirectory() as folder:
+            release = Release(folder)
+            release.archive.write_bytes(b'verified package bytes')
+            registry = RegistryVerification(folder)
+            with patch('verify_registry.urlopen', side_effect=HTTPError('https://registry.npmjs.org/example.tgz', 403, 'Forbidden', {}, None)):
+                with self.assertRaises(HTTPError):
+                    registry.tarball_ready({'dist': {'tarball': 'https://registry.npmjs.org/example.tgz'}})
 
 
 class ReleaseGuards(unittest.TestCase):

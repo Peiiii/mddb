@@ -15,7 +15,7 @@ Work started 2026-12-05 19:01 Asia/Shanghai. GitHub release, anonymous attachmen
 | macOS | 3.10 | 22 | Passed |
 | macOS | 3.14 | 24 | Passed |
 
-Each job ran all32 Python tests, the specification-derived CLI smoke, both npm launcher tests, release-input checks, wheel/sdist/npm builds and installation replay outside the checkout. The replay verifies file init/query/dry-run/save/read-back, starter overwrite protection, protected Skill installation, packaged workspace assets and HTTP resource preview/save/read-back with stale-revision rejection.
+Each job ran all 32 Python tests, the specification-derived CLI smoke, both npm launcher tests, release-input checks, wheel/sdist/npm builds and installation replay outside the checkout. The replay verifies file init/query/dry-run/save/read-back, starter overwrite protection, protected Skill installation, packaged workspace assets and HTTP resource preview/save/read-back with stale-revision rejection.
 
 ## Public distribution (passed)
 

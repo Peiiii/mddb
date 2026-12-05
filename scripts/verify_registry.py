@@ -7,7 +7,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import time
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 from urllib.parse import quote
 from urllib.request import Request, urlopen
 
@@ -43,16 +43,16 @@ class RegistryVerification:
             metadata = self.metadata()
             if metadata:
                 assert metadata['dist']['integrity'] == self.integrity, 'Published archive differs from verified artifact'
-                if not self.provenance or metadata['dist'].get('attestations', {}).get('provenance'):
+                if (not self.provenance or metadata['dist'].get('attestations', {}).get('provenance')) and self.tarball_ready(metadata):
                     break
             assert time.monotonic() < deadline, 'Registry processing did not finish within the verification window'
-            print(f'Waiting for public registry metadata/provenance: {self.name}@{self.version}', flush=True)
+            print(f'Waiting for public registry metadata/provenance/archive: {self.name}@{self.version}', flush=True)
             time.sleep(10)
         with tempfile.TemporaryDirectory(prefix='mddb-registry-') as folder:
             root = Path(folder)
             config = root / 'empty.npmrc'
             config.write_text('registry=https://registry.npmjs.org/\n')
-            subprocess.run(['npm', '--userconfig', str(config), '--globalconfig', str(root / 'empty-global.npmrc'), '--cache', str(root / 'cache'), 'install', '--prefix', str(root / 'install'), '--no-audit', '--no-fund', self.name + '@' + self.version], check=True, capture_output=True, timeout=120)
+            subprocess.run(['npm', '--userconfig', str(config), '--globalconfig', str(root / 'empty-global.npmrc'), '--cache', str(root / 'cache'), 'install', '--prefix', str(root / 'install'), '--no-audit', '--no-fund', self.name + '@' + self.version], check=True, timeout=120)
             app = InstalledVerification(root / 'install/node_modules/.bin/mddb', root / 'scenario')
             report = dict(app.file_flow(), **app.workspace_flow())
         receipt = {'package': self.name, 'version': self.version, 'integrity': self.integrity,
@@ -61,6 +61,20 @@ class RegistryVerification:
         (self.dist / 'registry-verification.json').write_text(json.dumps(receipt, indent=2))
         print(json.dumps(receipt, indent=2))
         return receipt
+
+    def tarball_ready(self, metadata):
+        # npm may expose version metadata before its CDN serves the archive.
+        try:
+            with urlopen(Request(metadata['dist']['tarball'], headers={'Cache-Control': 'no-cache'}), timeout=20) as response:
+                integrity = 'sha512-' + base64.b64encode(hashlib.sha512(response.read()).digest()).decode()
+        except HTTPError as error:
+            if error.code in (404, 408, 429, 500, 502, 503, 504):
+                return False
+            raise
+        except (URLError, TimeoutError):
+            return False
+        assert integrity == self.integrity, 'Downloaded registry archive differs from verified artifact'
+        return True
 
 
 if __name__ == '__main__':
