@@ -1,5 +1,26 @@
 # Alpha verification
 
+## Alpha 2: trusted automated publication (passed)
+
+Release: [v0.1.0-alpha.2](https://github.com/Peiiii/mddb/releases/tag/v0.1.0-alpha.2), npm `@peiiii/mddb@0.1.0-alpha.2`, Python `0.1.0a2`. Source tag: `4e077ce7f85242db7f4b47799e2c096ffbe727b5`.
+
+- [Publish run 47519924441](https://github.com/Peiiii/mddb/actions/runs/47519924441) passed. Its four compatibility jobs ran 35 Python tests, the CLI specification smoke, npm launcher tests, builds and isolated wheel/npm installation scenarios. The publishing job used GitHub Actions OIDC with empty personal npm tokens; no login or device confirmation was required for the tagged publication.
+- npm provenance identifies `Peiiii/mddb`, `.github/workflows/publish.yml`, `refs/tags/v0.1.0-alpha.2`, the source commit above and a GitHub-hosted runner. [Public attestations](https://registry.npmjs.org/-/npm/v1/attestations/@peiiii%2fmddb@0.1.0-alpha.2) match the archive SHA-512.
+- The cold public-registry installation used empty npm configurations and a fresh cache. File read/preview/write/read-back, protected Skill installation, packaged workspace/API and preview/stale-revision checks all passed. The [registry receipt](https://github.com/Peiiii/mddb/releases/download/v0.1.0-alpha.2/registry-verification.json) and [SHA256SUMS](https://github.com/Peiiii/mddb/releases/download/v0.1.0-alpha.2/SHA256SUMS) are release assets, alongside the CI-built wheel, source distribution and npm archive.
+- All five Release attachments were downloaded anonymously. The wheel, source distribution and npm archive matched the CI artifacts byte-for-byte; the published checksum file and installation receipt were verified independently.
+- One-time trust is restricted to this package, repository, workflow and the tag-only `npm-publish` environment. The environment has no human review gate; the repository has no stored npm publishing secret. Publishing guards reject a mismatched tag, wrong artifact/repository and personal npm token fallback.
+- Initial publication succeeded, but npm exposed version metadata before its CDN served the archive, so the first two installation attempts failed. Attempt 3 passed after propagation, without republishing or any account interaction, and created the Release automatically. The verifier on main now waits for the canonical archive and matching bytes within its timeout and retains npm failure diagnostics. The real registry replay passed through this readiness gate; two additional regression tests cover delayed availability, altered bytes and access denial. [CI run 47520539051](https://github.com/Peiiii/mddb/actions/runs/47520539051) passed all four jobs with 37 tests after that fix.
+
+Published npm integrity:
+
+```text
+sha512-luNjMRV03Lbcp48/mYbBDvs+8fO8VXKxkru1sDSEcLOhqJ7fMKBJhBEKPUyq+WF1O6cJ9eoyfqqDDnH7uEGoLg==
+```
+
+Normal future releases follow [releasing.md](releasing.md); they do not repeat the account bootstrap. Python wheels are distributed through GitHub Releases; PyPI publication has not occurred.
+
+## Alpha 1 baseline
+
 Release: [v0.1.0-alpha.1](https://github.com/Peiiii/mddb/releases/tag/v0.1.0-alpha.1). Source tag: `1773384fa363776239733fc0c0285811f19e5649`. Python version: `0.1.0a1`; npm version: `0.1.0-alpha.1`.
 
 Work started 2026-12-05 19:01 Asia/Shanghai. GitHub release, anonymous attachment download and downloaded-package installation were verified by 19:45. Alpha 1 npm registry publication and a cold anonymous installation are now verified; PyPI publication has not occurred.
@@ -37,4 +58,4 @@ The npm-format archive is installable independently of npm registry publication.
 
 The workspace interface is currently Chinese. Native Windows, full CommonMark editing, cross-file transactions and multi-user internet hosting are outside this Alpha. The prototype browser checks exercised prompt preview and explicit-copy feedback, but did not establish cross-application clipboard read-back. Examples are synthetic; no real retrieval evaluation or financial processing is claimed.
 
-Implementation review found no remaining release-blocking code issue. Product-specific fixes and compatibility checks are kept in the existing code and CI owners; no global agent rule was added. The goal has been extended with RELEASE-07: ordinary future releases must use GitHub Actions OIDC without repeated personal npm login. Alpha 2 is the end-to-end verification candidate; its automation gate is still being verified.
+Implementation review found no remaining release-blocking code issue. Product-specific fixes and compatibility checks are kept in the existing code and CI owners; no global agent rule was added. RELEASE-01 through RELEASE-07 are verified, including actual OIDC publication and cold public installation for Alpha 2.

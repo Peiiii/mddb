@@ -1,6 +1,6 @@
 # Alpha release contract
 
-Status: Alpha 1 is public on GitHub and npm; automatic OIDC release acceptance is in progress. Initial release: Python `0.1.0a1`, npm/Git tag `0.1.0-alpha.1` / `v0.1.0-alpha.1`.
+Status: RELEASE-01 through RELEASE-07 passed. Alpha 2 is public on npm and GitHub, published through GitHub Actions OIDC with verified provenance, cold anonymous installation and automatic release assets. Current release: Python `0.1.0a2`, npm/Git tag `0.1.0-alpha.2` / `v0.1.0-alpha.2`.
 
 Result: a public, installable CLI, local workspace and Agent Skill with reproducible examples. The public repository is the product source owner. Private exploration specifications, browser records, credentials and user runtime documents are not release inputs.
 
