@@ -1,25 +1,40 @@
 # Alpha verification
 
-Release candidate: Python `0.1.0a1`, npm `0.1.0-alpha.1`. Work started 2026-12-05 19:01 Asia/Shanghai.
+Release: [v0.1.0-alpha.1](https://github.com/Peiiii/mddb/releases/tag/v0.1.0-alpha.1). Source tag: `1773384fa363776239733fc0c0285811f19e5649`. Python version: `0.1.0a1`; npm version: `0.1.0-alpha.1`.
 
-The core was promoted from a working local prototype. This release moves the workspace/API and static assets into the installable package, adds a dependency-free npm launcher, starter creation and explicit Skill installation, and replays the behavior outside the source checkout.
+Work started 2026-12-05 19:01 Asia/Shanghai. GitHub release, anonymous attachment download and downloaded-package installation were verified by 19:45. npm registry publication remains pending; PyPI publication has not occurred.
 
-## Local evidence (passed)
+## Remote compatibility (passed)
 
-- Python 3.14.6: all 31 core/parser/storage/HTTP/distribution command tests passed; specification-derived CLI smoke passed.
-- Starter overwrite protection, Skill idempotence/customization protection and seed preservation passed.
-- Node 25.6.1: both npm launcher tests passed (cwd/literal arguments/exit codes and missing-Python diagnostics).
-- Python 3.13.5: wheel and npm archive inspection plus both isolated installs passed. Each replayed init/query/dry-run/save/read-back, protected Skill installation, packaged workspace/assets, resource API preview/save and stale-revision rejection.
-- Skill Creator validation passed. Node syntax, Python compileall and release-input checks passed.
+[CI run 47515289530](https://github.com/Peiiii/mddb/actions/runs/47515289530) passed all four jobs:
 
-## Remote/public evidence (pending)
+| OS | Python | Node | Result |
+| --- | --- | --- | --- |
+| Linux | 3.10 | 18 | Passed |
+| Linux | 3.14 | 24 | Passed |
+| macOS | 3.10 | 22 | Passed |
+| macOS | 3.14 | 24 | Passed |
 
-- Initial CI found a Python 3.10 incompatibility in `set_authorizer(None)`. Replacing it with the existing read-only policy preserves the guard and works on Python 3.10; all31 tests now also pass locally on Python 3.10.18 and 3.13.5. The installed-service probe was changed from OS-specific pipe selectors to a bounded reader thread with startup diagnostics; the remote installation replay is being rerun.
-- Public-source npm installation succeeded with an empty npm config, fresh cache, Git credential configuration disabled and SSH identities disabled. The installed CLI then passed the file and local API scenarios.
-- The HTTP server now skips unnecessary reverse-DNS lookup on bind. A real loopback HTTP test passes with reverse DNS disabled; all32 tests and both installed artifact scenarios pass locally on Python 3.10.18. macOS runner startup is still being verified, with timed installed-package stack diagnostics available if it fails.
-- Remote macOS/Linux and Python/Node compatibility matrix.
-- Public GitHub source, release assets, anonymous install, and registry status recorded separately.
+Each job ran all32 Python tests, the specification-derived CLI smoke, both npm launcher tests, release-input checks, wheel/sdist/npm builds and installation replay outside the checkout. The replay verifies file init/query/dry-run/save/read-back, starter overwrite protection, protected Skill installation, packaged workspace assets and HTTP resource preview/save/read-back with stale-revision rejection.
 
-The interface remains Chinese. Native Windows is outside the Alpha contract. Cross-application clipboard read-back was not established in the prototype browser tool; the UI preview and explicit-copy interaction was exercised locally. No source checkout test is substituted for distribution installation evidence.
+## Public distribution (passed)
 
-Local environment note: Homebrew Python 3.14.6 could run MDDB tests, but its venv/ensurepip failed due to a system libexpat symbol mismatch. The local clean-install replay used the existing Python 3.13.5 instead. This is recorded separately from package behavior; healthy Python 3.14 environments remain part of remote CI.
+- The public repository contains source, MIT license, English/Chinese README, CLI/API contracts, synthetic examples and the bundled Agent Skill. Private specs, prior private Git history and runtime user documents are excluded.
+- Anonymous npm installation from public Git source and the exact release tag succeeded with empty npm configuration, a fresh cache, Git credential configuration disabled and SSH identities disabled.
+- The Release contains a wheel, source distribution, npm-format archive and [SHA256SUMS](https://github.com/Peiiii/mddb/releases/download/v0.1.0-alpha.1/SHA256SUMS). Attachments were built locally from the exact CI-verified tag after the CI artifact-download channel was slow; local isolated installation verification passed again before upload.
+- All four attachments were downloaded without authentication and matched the originals byte-for-byte. The **downloaded** wheel and npm archive each passed the same isolated installation, file/Skill and workspace/API scenarios.
+- Skill Creator validation passed. Relative Markdown links, Python/Node syntax and public-source hygiene checks passed. No credentials, private specifications, local tooling payload or user runtime data was included.
+
+The npm-format archive is installable independently of npm registry publication. Registry status must not be inferred from archive availability. The current package name is `@peiiii/mddb`; Python distribution metadata uses `mddb-agent`.
+
+## Issues found and resolved
+
+- Initial CI found that Python 3.10 cannot clear a SQLite authorizer using `None`; write read-back now installs the existing read-only policy. Core tests passed locally on Python 3.10.18, 3.13.5 and previously 3.14.6, with the final compatibility matrix above.
+- Installed macOS workspace startup timed out while the HTTP server performed an unnecessary host reverse lookup. Loopback HTTP startup now skips reverse DNS. A real HTTP test runs with reverse DNS unavailable, and both macOS distribution scenarios passed. The installation probe also has bounded output reading and failure-only stack diagnostics.
+- Homebrew Python 3.14.6 on the developer machine had an unrelated venv/ensurepip libexpat mismatch. Local clean-install replay used the existing Python 3.13.5 and an isolated Python 3.10.18; healthy macOS/Linux Python 3.14 runners passed independently.
+
+## Boundaries
+
+The workspace interface is currently Chinese. Native Windows, full CommonMark editing, cross-file transactions and multi-user internet hosting are outside this Alpha. The prototype browser checks exercised prompt preview and explicit-copy feedback, but did not establish cross-application clipboard read-back. Examples are synthetic; no real retrieval evaluation or financial processing is claimed.
+
+Implementation review found no remaining release-blocking code issue. Product-specific fixes and compatibility checks are kept in the existing code and CI owners; no global agent rule was added. The overall publication goal remains open for npm registry authentication/publication.

@@ -1,6 +1,6 @@
 # Alpha release contract
 
-Status: active. Initial release: Python `0.1.0a1`, npm/Git tag `0.1.0-alpha.1` / `v0.1.0-alpha.1`.
+Status: GitHub Alpha delivered and anonymously verified; npm registry publication awaits account authentication. Initial release: Python `0.1.0a1`, npm/Git tag `0.1.0-alpha.1` / `v0.1.0-alpha.1`.
 
 Result: a public, installable CLI, local workspace and Agent Skill with reproducible examples. The public repository is the product source owner. Private exploration specifications, browser records, credentials and user runtime documents are not release inputs.
 

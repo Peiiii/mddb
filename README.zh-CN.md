@@ -11,9 +11,9 @@ Markdown 是唯一持久来源。表格在每次操作时投影到内存 SQLite�
 需要 macOS/Linux、Python 3.10+。npm 入口另需 Node.js 18+；npm 不会替你安装 Python。Windows 可使用 WSL，首版不支持原生 Windows。
 
 ```sh
-npm install -g git+https://github.com/Peiiii/mddb.git
+npm install -g git+https://github.com/Peiiii/mddb.git#v0.1.0-alpha.1
 # 或 Python 独立应用安装：
-pipx install 'git+https://github.com/Peiiii/mddb.git'
+pipx install 'git+https://github.com/Peiiii/mddb.git#v0.1.0-alpha.1'
 
 mddb --version
 mddb init notebook.md

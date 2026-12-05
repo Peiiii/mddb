@@ -13,14 +13,14 @@ Requires **Python 3.10+ on macOS or Linux**. The npm launcher additionally requi
 Install from the public source with npm:
 
 ```sh
-npm install -g git+https://github.com/Peiiii/mddb.git
+npm install -g git+https://github.com/Peiiii/mddb.git#v0.1.0-alpha.1
 mddb --version
 ```
 
 Or install the Python distribution from the same source:
 
 ```sh
-pipx install 'git+https://github.com/Peiiii/mddb.git'
+pipx install 'git+https://github.com/Peiiii/mddb.git#v0.1.0-alpha.1'
 ```
 
 Versioned wheel and npm archives are attached to [GitHub Releases](https://github.com/Peiiii/mddb/releases). The npm package name is `@peiiii/mddb`, and the Python distribution name is `mddb-agent`. Registry publication status is recorded in the release notes; the source installation above does not depend on either registry. This project is independent of the existing unscoped npm package named `mddb`.
