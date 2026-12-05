@@ -258,6 +258,18 @@ for (const [theme, dark] of [['light', false], ['dark', true]]) {
   }
 }
 
+// Touch/narrow screens: copy button visible, language label moved clear of it.
+const touchBlock = css.match(/@media \(hover: ?none\), ?\(max-width: ?639px\)\{([\s\S]*?\})\}/)?.[1] ?? ''
+check(/>button\.copy\{[^}]*opacity:1/.test(touchBlock), 'copy button not visible on touch/narrow screens')
+check(/>span\.lang[^{]*\{[^}]*right:48px[^}]*opacity:1/.test(touchBlock), 'language label not moved clear of the copy button on touch/narrow screens')
+check(css.lastIndexOf('@media (hover: none)') > css.indexOf('>button.copy{direction'), 'copy button override must come after VitePress rules')
+
+// Search dismissal returns focus to its trigger (theme/search-focus.ts).
+const themeChunk = files.find((f) => /[\\/]chunks[\\/]theme\.[\w-]+\.js$/.test(f))
+const themeJs = themeChunk ? read(themeChunk) : ''
+check(themeJs.includes('".DocSearch-Button"') && themeJs.includes('preventScroll:!0'), 'search focus-return module missing from theme bundle')
+check(/enhanceApp\(\)\{typeof window<"u"&&\w+\(\)\}/.test(themeJs), 'search focus-return module not installed in enhanceApp')
+
 // 7. Privacy ------------------------------------------------------------------------
 const textual = files.filter((f) => /\.(html|js|css|xml|svg|txt|json)$|_headers$/.test(f))
 const forbidden = [

@@ -11,7 +11,7 @@ The site works on Windows, macOS and Linux (Node.js 20+). The MDDB engine it doc
 | `src/` | Page sources (Chinese). `src/public/` holds the logo and the Workers `_headers` file. |
 | `.vitepress/config.mts` | Navigation, sidebar, local search and theme configuration |
 | `.vitepress/search-tokenize.mjs` | CJK-aware search tokenizer, shared with the checker |
-| `.vitepress/theme/` | Default theme with MDDB colors |
+| `.vitepress/theme/` | Default theme with MDDB colors, AA brand buttons, always-visible copy buttons on touch/narrow screens, and `search-focus.ts` (returns focus to the search trigger when search is dismissed) |
 | `scripts/check-site.mjs` | Post-build checks (see below) |
 | `wrangler.jsonc` | Worker `mddb-docs`, assets from `.vitepress/dist`, real 404 page |
 | `ci/docs-site.yml` | GitHub Actions workflow (clean install, build, check, deploy dry run). Install it with `git mv site/ci/docs-site.yml .github/workflows/docs-site.yml` using a credential that has the `workflow` scope; the release workflows are unaffected. |

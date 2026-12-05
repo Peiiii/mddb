@@ -53,6 +53,42 @@
   white-space: nowrap;
 }
 
+/*
+ * Code copy button on touch and narrow screens. VitePress shows it only on
+ * hover (opacity 0 otherwise), which touch users never see. Keep it visible
+ * there, slightly smaller (still a 32px touch target), and move the language
+ * label to its left so the two never overlap. The label hides only while the
+ * "已复制" badge (which extends left of the button) is shown.
+ */
+@media (hover: none), (max-width: 639px) {
+  .vp-doc [class*='language-'] > button.copy {
+    top: 8px;
+    right: 8px;
+    width: 32px;
+    height: 32px;
+    background-size: 16px;
+    opacity: 1;
+  }
+
+  .vp-doc [class*='language-'] > button.copy.copied::before,
+  .vp-doc [class*='language-'] > button.copy:hover.copied::before {
+    height: 32px;
+  }
+
+  .vp-doc [class*='language-'] > span.lang,
+  .vp-doc [class*='language-']:hover > button.copy + span.lang,
+  .vp-doc [class*='language-'] > button.copy:focus + span.lang {
+    top: 14px;
+    right: 48px;
+    line-height: 20px;
+    opacity: 1;
+  }
+
+  .vp-doc [class*='language-'] > button.copy.copied + span.lang {
+    opacity: 0;
+  }
+}
+
 /* A marker around canonical repository content included into a page. */
 .canonical {
   border-left: 3px solid var(--vp-c-brand-1);
