@@ -40,6 +40,8 @@ npm run preview        # serve the production build at http://localhost:4173
 npm run deploy:dry-run # validate wrangler.jsonc and the asset bundle without uploading
 ```
 
+Restart `npm run preview` after each production rebuild so its asset manifest matches the new output.
+
 Exercise the exact Worker behavior locally (deep links, redirects, 404, headers) with:
 
 ```sh
