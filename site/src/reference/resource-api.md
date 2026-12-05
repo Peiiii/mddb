@@ -28,25 +28,55 @@
 
 ## 完整流程示例（curl）
 
-下面以一个待办列表资源为例，演示“读取—预览—保存—回查”。先在工作空间中点击集合的 **地址 / API** 获得真实 ID，或者通过 `GET /api/resources` 查找。示例使用 `jq` 提取字段。
+下面以一个待办列表资源为例，演示“读取—预览—确认—保存—回查”。先在工作空间中点击集合的 **地址 / API** 获得真实 ID，或者通过 `GET /api/resources` 查找。脚本只用 `curl` 和 MDDB 本身已要求的 `python3`。
+
+要点：
+
+- **只读取一次**：响应保存为 `snapshot.json`，展示的条目、你选择的索引和请求中的 `revision` 都来自这同一份快照。即使在你阅读期间有人重排了条目，旧索引也只会和旧 `revision` 配对，服务端以 409 拒绝，而不会改错条目。
+- **同一个 BODY**：预览和保存发送逐字节相同的负载。
+- **错误可见并立即停止**：任何非 2xx 响应都会打印状态码和服务端错误正文，脚本随即退出，不会继续执行后续步骤。
+
+把下面内容保存为 `toggle-task.sh`，填入真实 ID，然后在一个空的临时目录中运行 `bash toggle-task.sh`（脚本会在当前目录写入 `snapshot.json`、`response.json`）：
 
 ```sh
+#!/usr/bin/env bash
+set -eu
 API=http://127.0.0.1:8772/api/resources/替换为真实ID
 
-# 1. 读取：核对类型，记下 revision 和要修改的条目索引
-curl -s "$API" | jq '{kind: .document.blocks[0].kind, revision, items: .document.blocks[0].items}'
-REV=$(curl -s "$API" | jq -r .revision)
+# 非 2xx 时打印状态码与错误正文并返回失败；set -e 会让脚本就此停止
+call() {
+  status=$(curl -sS -o response.json -w '%{http_code}' "$@")
+  if [ "$status" -ge 300 ]; then echo "HTTP $status: $(cat response.json)" >&2; return 1; fi
+}
 
-# 2. 预览：只返回 diff，不写文件
-BODY=$(jq -n --arg rev "$REV" '{action:"toggle", revision:$rev, index:0, done:true}')
-curl -s -X POST "$API/preview" -H 'Content-Type: application/json' -d "$BODY" | jq -r .diff
+# 1. 读取一次，保存快照；从这份快照中查看类型、revision 和条目索引
+call "$API"
+mv response.json snapshot.json
+python3 -c 'import json; s = json.load(open("snapshot.json")); b = s["document"]["blocks"][0]
+print("kind:", b["kind"], " revision:", s["revision"])
+for i, item in enumerate(b["items"]): print(i, item["done"], item["text"])'
 
-# 3. 保存：发送完全相同的负载
-curl -s -X POST "$API" -H 'Content-Type: application/json' -d "$BODY" | jq '{revision, diff}'
+# 2. 从同一份快照中选择索引并构造负载
+read -r -p "要勾选为已完成的条目索引: " INDEX
+BODY=$(python3 -c 'import json, sys; s = json.load(open("snapshot.json"))
+print(json.dumps({"action": "toggle", "revision": s["revision"], "index": int(sys.argv[1]), "done": True}))' "$INDEX")
 
-# 4. 回查
-curl -s "$API" | jq '.document.blocks[0].items[0]'
+# 3. 预览：只返回 diff，不写文件
+call -X POST "$API/preview" -H 'Content-Type: application/json' --data-binary "$BODY"
+python3 -c 'import json; print(json.load(open("response.json"))["diff"])'
+
+# 4. 确认后保存：发送完全相同的 BODY
+read -r -p "差异是否符合预期？输入 y 保存: " ANSWER
+[ "$ANSWER" = y ] || { echo "未保存。"; exit 0; }
+call -X POST "$API" -H 'Content-Type: application/json' --data-binary "$BODY"
+python3 -c 'import json; r = json.load(open("response.json")); print("new revision:", r["revision"])'
+
+# 5. 回查
+call "$API"
+python3 -c 'import json, sys; print(json.load(open("response.json"))["document"]["blocks"][0]["items"][int(sys.argv[1])])' "$INDEX"
 ```
+
+若脚本打印 `HTTP 409: …` 并停止，说明文件在快照之后变化了：重新运行脚本，从新的快照重新判断。**不要** 只替换 `revision` 后重发旧的 `BODY`（旧索引可能已指向别的条目）。
 
 表格资源使用 `row_add`、`row_set`、`row_delete`、`column_add`，例如：
 
