@@ -4,11 +4,12 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import selectors
+import queue
 import subprocess
 import sys
 import tarfile
 import tempfile
+import threading
 from urllib.error import HTTPError
 from urllib.parse import quote
 from urllib.request import Request, urlopen
@@ -55,11 +56,14 @@ class InstalledVerification:
 
     def workspace_flow(self):
         process = subprocess.Popen(self.cli + ['workspace', '--directory', 'workspace', '--seed', '--port', '0'], cwd=self.directory, env=self.env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        lines = queue.Queue()
+        reader = threading.Thread(target=lambda: lines.put(process.stdout.readline()), daemon=True)
+        reader.start()
         try:
-            with selectors.DefaultSelector() as selector:
-                selector.register(process.stdout, selectors.EVENT_READ)
-                assert selector.select(timeout=20), 'Installed workspace did not start'
-                origin = process.stdout.readline().strip()
+            try:
+                origin = lines.get(timeout=30).strip()
+            except queue.Empty:
+                raise AssertionError('Installed workspace did not print its URL within 30 seconds')
             assert origin.startswith('http://127.0.0.1:'), origin
 
             def call(path, payload=None):
@@ -95,8 +99,14 @@ class InstalledVerification:
             prompt = call(api + '/prompt')[1]['prompt']
             assert 'item_add' in prompt and 'row_add' not in prompt
             return {'packaged_workspace_and_api': 'passed', 'preview_and_stale_revision': 'passed'}
-        finally:
+        except Exception:
             process.terminate()
+            _, stderr = process.communicate(timeout=10)
+            print(f'Workspace startup diagnostics ({self.cli[0]}): {stderr}', file=sys.stderr)
+            raise
+        finally:
+            if process.poll() is None:
+                process.terminate()
             try:
                 process.communicate(timeout=10)
             except subprocess.TimeoutExpired:

@@ -102,7 +102,9 @@ def execute(text,filename,sql):
     try:
         connection.set_authorizer(authorize(name,action=='ALTER'))
         connection.execute(sql)
-        connection.set_authorizer(None)
+        # None disables authorizers only on Python 3.11+. The remaining
+        # operation is a read-back, so install the read-only policy on all versions.
+        connection.set_authorizer(authorize())
         cursor=connection.execute('SELECT * FROM '+quote(name))
         names=[c[0] for c in cursor.description]; rows=cursor.fetchall()
         if names==[c.name for c in t.columns] and rows==[tuple(r) for r in t.rows]: return text

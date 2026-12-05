@@ -14,6 +14,8 @@ The core was promoted from a working local prototype. This release moves the wor
 
 ## Remote/public evidence (pending)
 
+- Initial CI found a Python 3.10 incompatibility in `set_authorizer(None)`. Replacing it with the existing read-only policy preserves the guard and works on Python 3.10; all31 tests now also pass locally on Python 3.10.18 and 3.13.5. The installed-service probe was changed from OS-specific pipe selectors to a bounded reader thread with startup diagnostics; the remote installation replay is being rerun.
+- Public-source npm installation succeeded with an empty npm config, fresh cache, Git credential configuration disabled and SSH identities disabled. The installed CLI then passed the file and local API scenarios.
 - Remote macOS/Linux and Python/Node compatibility matrix.
 - Public GitHub source, release assets, anonymous install, and registry status recorded separately.
 
