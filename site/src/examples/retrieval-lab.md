@@ -1,6 +1,6 @@
 # 检索回归实验室
 
-<a href="/demos/retrieval-lab/" target="_self">直接在线体验 →</a>
+<a class="demo-launch" href="/demos/retrieval-lab/" target="_self">直接在线体验 →</a>
 
 
 一个模拟的检索系统回归评测：比较“稳定版”和“候选版”在 16 个用例上的得分与延迟，按验收阈值判断能否发布。**分数和延迟都是合成的固定数据**，并没有运行真实的检索系统。

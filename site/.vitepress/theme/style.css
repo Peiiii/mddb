@@ -101,3 +101,24 @@
   color: var(--vp-c-text-2);
   margin: 0 0 8px;
 }
+
+/* A wrapped inline link has a non-clickable gap at its bounding-box center.
+   Make demo entry links a continuous, keyboard-visible touch target. */
+.vp-doc a.demo-launch {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 6px;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.vp-doc a.demo-launch:hover {
+  background: var(--vp-c-brand-soft);
+  border-color: var(--vp-c-brand-1);
+}
+.vp-doc a.demo-launch:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 2px;
+}

@@ -14,9 +14,9 @@
 
 | 在线 Demo | 可以体验 |
 | --- | --- |
-| <a href="/demos/project-board/" target="_self">打开项目进度板 →</a> | 搜索任务、按负责人筛选、状态看板与发布清单 |
-| <a href="/demos/expense-report/" target="_self">打开费用报告 →</a> | 费用类别与报销状态筛选、金额汇总、预算与明细联动 |
-| <a href="/demos/retrieval-lab/" target="_self">打开检索实验室 →</a> | 编辑复验分数、调整阈值、预览修改、保存与刷新回读、签核、恢复示例 |
+| <a class="demo-launch" href="/demos/project-board/" target="_self">打开项目进度板 →</a> | 搜索任务、按负责人筛选、状态看板与发布清单 |
+| <a class="demo-launch" href="/demos/expense-report/" target="_self">打开费用报告 →</a> | 费用类别与报销状态筛选、金额汇总、预算与明细联动 |
+| <a class="demo-launch" href="/demos/retrieval-lab/" target="_self">打开检索实验室 →</a> | 编辑复验分数、调整阈值、预览修改、保存与刷新回读、签核、恢复示例 |
 
 项目看板和费用报告由真实 MDDB 引擎在构建时读取 Markdown 生成，提供交互式浏览。检索实验室采用有限动作的浏览器沙盒：每位访客的修改保存在自己的浏览器，不上传服务器，不影响别人；刷新后仍可继续。三页都支持下载 Markdown，供本机 MDDB 使用。
 

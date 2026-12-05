@@ -1,6 +1,6 @@
 # 项目进度板
 
-<a href="/demos/project-board/" target="_self">直接在线体验 →</a>
+<a class="demo-launch" href="/demos/project-board/" target="_self">直接在线体验 →</a>
 
 
 一个虚构的“Aurora 发布计划”项目看板：任务表通过 `owner_id` 关联负责人表，页面按状态分组展示，并带有发布清单。
