@@ -11,9 +11,9 @@ Markdown 是唯一持久来源。表格在每次操作时投影到内存 SQLite�
 需要 macOS/Linux、Python 3.10+。npm 入口另需 Node.js 18+；npm 不会替你安装 Python。Windows 可使用 WSL，首版不支持原生 Windows。
 
 ```sh
-npm install -g git+https://github.com/Peiiii/mddb.git#v0.1.0-alpha.1
+npm install -g @peiiii/mddb@alpha
 # 或 Python 独立应用安装：
-pipx install 'git+https://github.com/Peiiii/mddb.git#v0.1.0-alpha.1'
+pipx install 'git+https://github.com/Peiiii/mddb.git#v0.1.0-alpha.2'
 
 mddb --version
 mddb init notebook.md
@@ -23,7 +23,7 @@ mddb exec notebook.md "UPDATE tasks SET status='DONE' WHERE id=1"
 mddb query notebook.md 'SELECT status FROM tasks WHERE id=1' --format json
 ```
 
-版本化 wheel 和 npm 压缩包见 [GitHub Releases](https://github.com/Peiiii/mddb/releases)。npm 包名为 `@peiiii/mddb`，Python 分发名为 `mddb-agent`；注册表发布状态以 Release 记录为准，上述 GitHub 安装不依赖注册表发布。
+版本化 wheel 和 npm 压缩包见 [GitHub Releases](https://github.com/Peiiii/mddb/releases)。npm 包名为 `@peiiii/mddb`，Python 分发名为 `mddb-agent`；npm Alpha 已发布到公共注册表；Python wheel 从 GitHub Releases 下载，尚未发布到 PyPI。
 
 ## 安装 Skill 与打开界面
 
@@ -41,3 +41,7 @@ Skill 安装到明确指定的项目目录，拒绝覆盖不同内容的已有 S
 面向单文件、小数据量、低并发本机场景。写入有差异预览、哈希/inode 冲突检查、锁与原子替换；不遵守锁的外部编辑器仍可能在最终核验与替换之间竞争。不提供跨文件事务、多人账号、网络共享或完整 CommonMark 富文本编辑。服务仅监听回环，重要文件建议保留 Git 历史。
 
 本项目独立于 npm 上已有的无作用域 `mddb` 包。运行时仅依赖 Python 标准库；示例均为合成数据。验证、贡献方式见 [English README](README.md) 与 [CONTRIBUTING](CONTRIBUTING.md)，许可证为 [MIT](LICENSE)。
+
+## 后续发版
+
+维护者更新 Python/npm 版本后推送对应 `v<版本>` 标签即可。GitHub Actions 先验证、构建和安装，再通过 OIDC 发布 npm、匿名重装回查并生成 GitHub Release。正常发版不需要再次登录 npm，也不保存个人发布 token。首次受信任配置限定为本仓库、`publish.yml` 工作流及仅允许版本标签的 `npm-publish` 环境。

@@ -10,20 +10,20 @@ Keep the original file in your editor and Git. MDDB projects tables into an in-m
 
 Requires **Python 3.10+ on macOS or Linux**. The npm launcher additionally requires Node.js 18+. Windows users can use WSL; native Windows is not supported in this Alpha.
 
-Install from the public source with npm:
+Install the public npm Alpha:
 
 ```sh
-npm install -g git+https://github.com/Peiiii/mddb.git#v0.1.0-alpha.1
+npm install -g @peiiii/mddb@alpha
 mddb --version
 ```
 
 Or install the Python distribution from the same source:
 
 ```sh
-pipx install 'git+https://github.com/Peiiii/mddb.git#v0.1.0-alpha.1'
+pipx install 'git+https://github.com/Peiiii/mddb.git#v0.1.0-alpha.2'
 ```
 
-Versioned wheel and npm archives are attached to [GitHub Releases](https://github.com/Peiiii/mddb/releases). The npm package name is `@peiiii/mddb`, and the Python distribution name is `mddb-agent`. Registry publication status is recorded in the release notes; the source installation above does not depend on either registry. This project is independent of the existing unscoped npm package named `mddb`.
+Versioned wheel and npm archives are attached to [GitHub Releases](https://github.com/Peiiii/mddb/releases). The npm package name is `@peiiii/mddb`, and the Python distribution name is `mddb-agent`. The npm Alpha is published to the public registry. Python wheels are available on GitHub Releases; PyPI publication has not occurred. Source installation is also available with `npm install -g git+https://github.com/Peiiii/mddb.git#v0.1.0-alpha.2`. This project is independent of the existing unscoped npm package named `mddb`.
 
 ## Try it in a minute
 
@@ -98,3 +98,7 @@ python3 scripts/verify_install.py
 ```
 
 See [the release contract](docs/designs/alpha-release.md) and [contributing guide](CONTRIBUTING.md). Licensed under [MIT](LICENSE).
+
+## Maintainer releases
+
+Push a `v<package-version>` tag after updating the coordinated Python/npm versions. The [publish workflow](.github/workflows/publish.yml) runs the compatibility/build/install gates, then publishes with GitHub Actions OIDC, verifies a cold anonymous registry installation and creates the GitHub release. Normal releases require no interactive npm login and no stored personal npm publishing token. The one-time trust is restricted to this repository, `publish.yml` and the tag-only `npm-publish` environment. See [releasing](docs/releasing.md).

@@ -2,7 +2,7 @@
 
 Release: [v0.1.0-alpha.1](https://github.com/Peiiii/mddb/releases/tag/v0.1.0-alpha.1). Source tag: `1773384fa363776239733fc0c0285811f19e5649`. Python version: `0.1.0a1`; npm version: `0.1.0-alpha.1`.
 
-Work started 2026-12-05 19:01 Asia/Shanghai. GitHub release, anonymous attachment download and downloaded-package installation were verified by 19:45. npm registry publication remains pending; PyPI publication has not occurred.
+Work started 2026-12-05 19:01 Asia/Shanghai. GitHub release, anonymous attachment download and downloaded-package installation were verified by 19:45. Alpha 1 npm registry publication and a cold anonymous installation are now verified; PyPI publication has not occurred.
 
 ## Remote compatibility (passed)
 
@@ -25,7 +25,7 @@ Each job ran all32 Python tests, the specification-derived CLI smoke, both npm l
 - All four attachments were downloaded without authentication and matched the originals byte-for-byte. The **downloaded** wheel and npm archive each passed the same isolated installation, file/Skill and workspace/API scenarios.
 - Skill Creator validation passed. Relative Markdown links, Python/Node syntax and public-source hygiene checks passed. No credentials, private specifications, local tooling payload or user runtime data was included.
 
-The npm-format archive is installable independently of npm registry publication. Registry status must not be inferred from archive availability. The current package name is `@peiiii/mddb`; Python distribution metadata uses `mddb-agent`.
+The npm-format archive is installable independently of npm registry publication. Registry status must not be inferred from archive availability. Alpha 1 is now readable at the public registry and its SHA-512 matches the attached archive; its cold installation replay passed. The current package name is `@peiiii/mddb`; Python distribution metadata uses `mddb-agent`.
 
 ## Issues found and resolved
 
@@ -37,4 +37,4 @@ The npm-format archive is installable independently of npm registry publication.
 
 The workspace interface is currently Chinese. Native Windows, full CommonMark editing, cross-file transactions and multi-user internet hosting are outside this Alpha. The prototype browser checks exercised prompt preview and explicit-copy feedback, but did not establish cross-application clipboard read-back. Examples are synthetic; no real retrieval evaluation or financial processing is claimed.
 
-Implementation review found no remaining release-blocking code issue. Product-specific fixes and compatibility checks are kept in the existing code and CI owners; no global agent rule was added. The overall publication goal remains open for npm registry authentication/publication.
+Implementation review found no remaining release-blocking code issue. Product-specific fixes and compatibility checks are kept in the existing code and CI owners; no global agent rule was added. The goal has been extended with RELEASE-07: ordinary future releases must use GitHub Actions OIDC without repeated personal npm login. Alpha 2 is the end-to-end verification candidate; its automation gate is still being verified.

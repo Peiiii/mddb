@@ -1,6 +1,6 @@
 # Alpha release contract
 
-Status: GitHub Alpha delivered and anonymously verified; npm registry publication awaits account authentication. Initial release: Python `0.1.0a1`, npm/Git tag `0.1.0-alpha.1` / `v0.1.0-alpha.1`.
+Status: Alpha 1 is public on GitHub and npm; automatic OIDC release acceptance is in progress. Initial release: Python `0.1.0a1`, npm/Git tag `0.1.0-alpha.1` / `v0.1.0-alpha.1`.
 
 Result: a public, installable CLI, local workspace and Agent Skill with reproducible examples. The public repository is the product source owner. Private exploration specifications, browser records, credentials and user runtime documents are not release inputs.
 
@@ -22,3 +22,7 @@ Target is Alpha, not cross-file transactions, full Markdown editing, multiplayer
 ## Checkpoints
 
 Work started 2026-12-05 19:01 Asia/Shanghai. Owner: current assistant. First checkpoint: account access, naming and packaging shape. Next: clean installation plus remote CI; then public release and registry verification. Authentication blocks only dependent publication, not local implementation, CI or downloadable artifacts. Exact evidence is maintained in `docs/release-verification.md`; do not infer completed registry publishing from GitHub success.
+
+## No repeated publisher login (2026-12-05 user requirement)
+
+RELEASE-07: normal future releases use GitHub Actions OIDC from `Peiiii/mddb`, `publish.yml`, environment `npm-publish`, restricted to version tags. No stored personal npm token, interactive npm login or device approval is part of an ordinary release. Configure the trust once with the current account session and verify it through a real Alpha 2 publication, public provenance, cold anonymous registry installation and automatic GitHub release assets. A configuration or whoami result alone does not satisfy this gate.
