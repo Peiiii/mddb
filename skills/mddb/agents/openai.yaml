@@ -1,0 +1,3 @@
+interface:
+  display_name: "MDDB"
+  short_description: "Query and edit Markdown with MDDB"

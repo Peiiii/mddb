@@ -1,0 +1,1026 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>检索回归实验室 · MDDB</title>
+  <style>
+    :root {
+      font-family:
+        Inter,
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+      color: #1d2929;
+      background: #f3f5f1;
+      font-size: 15px;
+      --muted: #697773;
+      --green: #16634d;
+      --border: #d9e1d9;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+    }
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+    button {
+      cursor: pointer;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 9px 13px;
+      color: inherit;
+    }
+    header button {
+      color: #1d2929;
+    }
+    button:hover {
+      background: #edf4ed;
+    }
+    button:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 3px solid #8bbf96;
+      outline-offset: 2px;
+    }
+    .primary {
+      background: var(--green);
+      color: white;
+    }
+    .primary:hover {
+      background: #124c3c;
+    }
+    header {
+      background: #143d32;
+      color: #f3fff6;
+      padding: 32px max(24px, calc((100vw - 1160px) / 2)) 30px;
+    }
+    .eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      color: #a9ceba;
+      margin: 0 0 18px;
+    }
+    h1 {
+      font-size: 30px;
+      letter-spacing: -0.04em;
+      margin: 0 0 10px;
+    }
+    header p {
+      color: #bcd5c6;
+      margin: 0;
+    }
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 22px;
+    }
+    main {
+      max-width: 1208px;
+      margin: auto;
+      padding: 24px;
+    }
+    .status {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .card,
+    section {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .card {
+      padding: 21px;
+    }
+    .card span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .card strong {
+      font-size: 30px;
+      letter-spacing: -0.04em;
+      display: block;
+      margin: 12px 0 5px;
+    }
+    .card small {
+      color: var(--muted);
+    }
+    .overview {
+      display: grid;
+      grid-template-columns: 1.7fr 1fr;
+      gap: 18px;
+      margin-top: 18px;
+    }
+    section {
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+    h2 {
+      font-size: 17px;
+      margin: 0 0 18px;
+    }
+    h3 {
+      font-size: 14px;
+    }
+    .sectiontop {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .sectiontop h2 {
+      margin: 0;
+    }
+    .legend {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .legend b {
+      color: var(--green);
+    }
+    .chartrow {
+      width: 100%;
+      border: 0;
+      padding: 8px 0;
+      text-align: left;
+      display: grid;
+      grid-template-columns: 85px 1fr 105px;
+      gap: 10px;
+      align-items: center;
+      border-radius: 4px;
+    }
+    .chartrow[aria-pressed="true"] {
+      background: #e4f2e7;
+    }
+    .tracks {
+      display: grid;
+      gap: 5px;
+    }
+    .bar {
+      height: 8px;
+      background: #b9c5bd;
+      border-radius: 2px;
+    }
+    .bar.candidate {
+      background: #267954;
+    }
+    .chartvalue {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .gate {
+      display: flex;
+      gap: 9px;
+      margin: 16px 0;
+      color: var(--muted);
+    }
+    .gate.ok {
+      color: var(--green);
+    }
+    .verdict {
+      padding: 12px;
+      border-radius: 6px;
+      background: #f4f6f1;
+      font-weight: 600;
+    }
+    .filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    input,
+    select,
+    textarea {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px;
+      background: white;
+      max-width: 100%;
+      color: inherit;
+    }
+    input[type="search"] {
+      flex: 1;
+      min-width: 160px;
+    }
+    input[type="checkbox"] {
+      accent-color: var(--green);
+      width: 17px;
+      height: 17px;
+    }
+    .scroll {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th {
+      text-align: left;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 500;
+      background: #f5f7f3;
+    }
+    th,
+    td {
+      padding: 13px 10px;
+      border-bottom: 1px solid #edf0e9;
+    }
+    td:last-child button {
+      white-space: nowrap;
+    }
+    td.question {
+      min-width: 210px;
+    }
+    td small {
+      display: block;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+    .badge {
+      white-space: nowrap;
+      background: #edf4ed;
+      color: #267653;
+      padding: 4px 7px;
+      border-radius: 4px;
+      font-size: 11px;
+    }
+    .badge.fail {
+      background: #fff0dd;
+      color: #94642e;
+    }
+    .badge.pending {
+      background: #edf0ef;
+      color: #687872;
+    }
+    .bottom {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    .task {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin: 17px 0;
+    }
+    .task input {
+      flex: none;
+    }
+    #error {
+      color: #a33328;
+      white-space: pre-wrap;
+    }
+    dialog {
+      width: min(660px, calc(100% - 28px));
+      max-height: 90vh;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      color: inherit;
+    }
+    dialog::backdrop {
+      background: #142d2380;
+    }
+    dialog label {
+      display: block;
+      margin: 14px 0;
+    }
+    dialog label input {
+      display: block;
+      margin-top: 7px;
+      width: 100%;
+    }
+    textarea {
+      width: 100%;
+      min-height: 120px;
+    }
+    pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+      background: #f2f5f0;
+      padding: 16px;
+      font:
+        12px/1.6 ui-monospace,
+        monospace;
+      max-height: 350px;
+      overflow: auto;
+    }
+    .dialogactions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+    .dialoghead {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .dialoghead h2 {
+      margin: 0;
+    }
+    #prediction {
+      background: #eff5ed;
+      padding: 12px;
+      margin: 16px 0;
+      font-size: 13px;
+    }
+    footer {
+      color: var(--muted);
+      text-align: center;
+      font-size: 12px;
+      padding: 12px 0 30px;
+    }
+    .empty {
+      padding: 30px;
+      text-align: center;
+    }
+    #reviewText {
+      white-space: pre-wrap;
+      line-height: 1.8;
+    }
+    @media (max-width: 700px) {
+      header {
+        padding: 25px 20px;
+      }
+      h1 {
+        font-size: 25px;
+      }
+      main {
+        padding: 16px;
+      }
+      .cards {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .card {
+        padding: 16px;
+      }
+      .card strong {
+        font-size: 25px;
+      }
+      .overview,
+      .bottom {
+        grid-template-columns: 1fr;
+      }
+      section {
+        padding: 17px;
+      }
+      .chartrow {
+        grid-template-columns: 70px 1fr 90px;
+      }
+      .filters > * {
+        min-width: 0;
+      }
+      header .toolbar button {
+        padding: 8px 10px;
+      }
+    }
+  </style>
+  <header>
+    <p class="eyebrow">MDDB / EXPLORATION 01</p>
+    <h1 id="title">检索回归实验室</h1>
+    <p id="subtitle">一份 Markdown，贯穿评测、复验与签核。</p>
+    <div class="toolbar">
+      <button id="refresh">重新读取</button
+      ><button id="editGates">调整阈值</button
+      ><button id="source">查看源文件</button>
+    </div>
+  </header>
+  <main>
+    <p class="status" id="connection" role="status">正在读取数据…</p>
+    <p id="error" role="alert"></p>
+    <div class="cards" id="metrics"></div>
+    <div class="overview">
+      <section>
+        <div class="sectiontop">
+          <h2>场景对比</h2>
+          <select id="chartMetric" aria-label="图表指标">
+            <option value="rate">通过率</option>
+            <option value="p95">P95 耗时</option>
+          </select>
+        </div>
+        <p class="legend">灰色 基线 / <b>绿色 候选版</b> · 点击场景筛选</p>
+        <div id="chart"></div>
+      </section>
+      <section>
+        <h2>发布门槛 <span id="gateCount"></span></h2>
+        <div id="gates"></div>
+        <p class="verdict" id="verdict"></p>
+      </section>
+    </div>
+    <section>
+      <div class="sectiontop">
+        <h2>检索用例 <small id="rowCount"></small></h2>
+        <span class="legend">合成评测数据</span>
+      </div>
+      <div class="filters">
+        <input
+          id="search"
+          type="search"
+          aria-label="搜索用例"
+          placeholder="搜索编号、问题或预期证据"
+        /><select id="category" aria-label="场景过滤">
+          <option value="">全部场景</option></select
+        ><select id="state" aria-label="状态过滤">
+          <option value="">全部状态</option>
+          <option value="pending">待测</option>
+          <option value="pass">通过</option>
+          <option value="fail">未通过</option></select
+        ><button id="clear">清除筛选</button>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>ID / 场景</th>
+              <th>问题与预期证据</th>
+              <th>基线</th>
+              <th>候选</th>
+              <th>耗时</th>
+              <th>状态</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <p id="empty" class="empty" hidden>没有匹配用例，请使用“清除筛选”。</p>
+    </section>
+    <div class="bottom">
+      <section>
+        <h2>签核清单</h2>
+        <div id="signoff"></div>
+      </section>
+      <section>
+        <div class="sectiontop">
+          <h2>评审结论</h2>
+          <button id="editReview">编辑结论</button>
+        </div>
+        <p id="reviewText"></p>
+      </section>
+    </div>
+    <footer>Markdown 是唯一数据来源 · 模拟复验仅用于交互演示</footer>
+  </main>
+  <dialog id="modal">
+    <div class="dialoghead">
+      <h2 id="modalTitle"></h2>
+      <button id="close" aria-label="关闭弹窗">关闭</button>
+    </div>
+    <div id="modalBody"></div>
+    <p id="prediction" role="status"></p>
+    <p id="modalError" role="alert"></p>
+    <pre id="diff" hidden></pre>
+    <div class="dialogactions">
+      <button id="simulate">填入模拟复验</button
+      ><button id="preview">预览差异</button
+      ><button class="primary" id="save">保存到 Markdown</button>
+    </div>
+  </dialog>
+  <script id="mddb-data" type="application/json"></script>
+  <script>
+    "use strict";
+    const $ = (id) => document.getElementById(id);
+    function node(tag, text, cls) {
+      const e = document.createElement(tag);
+      if (text !== undefined) e.textContent = text;
+      if (cls) e.className = cls;
+      return e;
+    }
+    function metrics(rows, g) {
+      const tested = rows.filter((r) => r.score !== null);
+      const passed = tested.filter((r) => r.score >= g.min_score).length;
+      const times = tested.map((r) => r.ms).sort((a, b) => a - b);
+      return {
+        tested: tested.length,
+        rate: tested.length ? (passed / tested.length) * 100 : null,
+        p95: times.length ? times[Math.ceil(0.95 * times.length) - 1] : null,
+      };
+    }
+    const percent = (v) => (v === null ? "—" : Number(v.toFixed(1)) + "%");
+    class Lab {
+      data = null;
+      revision = null;
+      source = "";
+      lastDiff = "";
+      online = false;
+      busy = false;
+      action = null;
+      formRevision = null;
+      opener = null;
+      constructor() {
+        this.wire();
+        const embedded = $("mddb-data").textContent.trim();
+        if (embedded) {
+          this.data = JSON.parse(embedded);
+          this.render();
+          this.connection();
+        } else {
+          this.online = true;
+          this.load();
+        }
+      }
+      cases = () => this.data.tables.cases.rows;
+      connection = () => {
+        $("connection").textContent = this.online
+          ? "在线 · " +
+            (this.data?.namespace || "源文件暂不可用") +
+            " · 每次保存写回源文件"
+          : "离线快照 · 写入与在线刷新已禁用。运行 python3 examples/retrieval-lab/serve.py 后访问本地地址。";
+        $("refresh").disabled = !this.online;
+        this.controls();
+      };
+      controls = () => {
+        for (const id of ["editGates", "editReview", "source"])
+          $(id).disabled = !this.data || this.busy;
+        for (const id of ["preview", "save"])
+          $(id).disabled = !this.online || this.busy;
+        for (const e of document.querySelectorAll("#signoff input"))
+          e.disabled = !this.online || this.busy;
+        $("refresh").disabled = !this.online || this.busy;
+      };
+      load = async () => {
+        try {
+          this.busy = true;
+          this.controls();
+          const r = await fetch("/api/data", { cache: "no-store" });
+          const p = await r.json();
+          if (!r.ok) throw Error(p.error);
+          this.online = true;
+          this.accept(p);
+          $("error").textContent = "";
+        } catch (e) {
+          $("error").textContent = e.message;
+        } finally {
+          this.busy = false;
+          this.connection();
+        }
+      };
+      accept = (p) => {
+        this.data = p.data;
+        this.source = p.source;
+        this.revision = p.revision;
+        this.render();
+      };
+      gateValues = (g = this.data.objects.gates) => {
+        const m = metrics(this.cases(), g),
+          tasks = this.data.lists.signoff;
+        return [
+          this.cases().length > 0 && m.tested === this.cases().length,
+          m.rate !== null && m.rate >= g.pass_rate,
+          m.p95 !== null && m.p95 <= g.p95_ms,
+          tasks.length > 0 && tasks.every((t) => t.done),
+        ];
+      };
+      render = () => {
+        const d = this.data,
+          g = d.objects.gates,
+          m = metrics(this.cases(), g),
+          tasks = d.lists.signoff;
+        $("title").textContent = d.meta.title;
+        $("subtitle").textContent =
+          d.meta.suite + " · " + d.meta.baseline + " → " + d.meta.candidate;
+        $("metrics").replaceChildren(
+          ...[
+            ["执行进度", m.tested + "/" + this.cases().length, "全部用例"],
+            [
+              "候选通过率",
+              percent(m.rate),
+              "最低分 " + g.min_score + " · 门槛 " + g.pass_rate + "%",
+            ],
+            [
+              "候选 P95",
+              m.p95 === null ? "—" : m.p95 + " ms",
+              "门槛 ≤ " + g.p95_ms + " ms",
+            ],
+            [
+              "签核完成",
+              tasks.filter((t) => t.done).length + "/" + tasks.length,
+              "发布前人工核查",
+            ],
+          ].map(([label, value, hint]) => {
+            const e = node("div", undefined, "card");
+            e.append(
+              node("span", label),
+              node("strong", value),
+              node("small", hint),
+            );
+            return e;
+          }),
+        );
+        const gates = this.gateValues();
+        $("gateCount").textContent = gates.filter(Boolean).length + "/4";
+        $("gates").replaceChildren(
+          ...[
+            "用例全部完成",
+            "通过率达到 " + g.pass_rate + "%",
+            "P95 不超过 " + g.p95_ms + " ms",
+            "签核全部完成",
+          ].map((s, i) =>
+            node(
+              "p",
+              (gates[i] ? "✓ " : "○ ") + s,
+              "gate" + (gates[i] ? " ok" : ""),
+            ),
+          ),
+        );
+        $("verdict").textContent = gates.every(Boolean)
+          ? "满足发布门槛"
+          : "待验收 · 仍有门槛未满足";
+        const current = $("category").value;
+        const categories = [...new Set(this.cases().map((r) => r.category))];
+        $("category").replaceChildren(node("option", "全部场景"));
+        $("category").firstChild.value = "";
+        for (const c of categories) {
+          const o = node("option", c);
+          o.value = c;
+          $("category").append(o);
+        }
+        $("category").value = current;
+        this.chart();
+        this.rows();
+        $("signoff").replaceChildren(
+          ...tasks.map((t, i) => {
+            const l = node("label", undefined, "task"),
+              input = node("input");
+            input.type = "checkbox";
+            input.checked = t.done;
+            input.setAttribute("aria-label", t.text);
+            input.disabled = !this.online || this.busy;
+            input.onchange = () => this.submitCheck(i, input.checked);
+            l.append(input, node("span", t.text));
+            return l;
+          }),
+        );
+        $("reviewText").textContent = d.sections.review;
+      };
+      chart = () => {
+        const kind = $("chartMetric").value,
+          g = this.data.objects.gates;
+        const cats = [...new Set(this.cases().map((r) => r.category))];
+        const pairs = cats.map((c) => {
+          const rows = this.cases().filter((r) => r.category === c);
+          const b = metrics(
+              rows.map((r) => ({
+                ...r,
+                score: r.baseline_score,
+                ms: r.baseline_ms,
+              })),
+              g,
+            ),
+            a = metrics(rows, g);
+          return [
+            c,
+            kind === "rate" ? b.rate : b.p95,
+            kind === "rate" ? a.rate : a.p95,
+          ];
+        });
+        const max =
+          kind === "rate"
+            ? 100
+            : Math.max(
+                1,
+                ...pairs.flatMap((p) => p.slice(1)).filter((x) => x !== null),
+              );
+        $("chart").replaceChildren(
+          ...pairs.map(([c, b, a]) => {
+            const btn = node("button", undefined, "chartrow");
+            btn.setAttribute("aria-label", "筛选场景 " + c);
+            btn.setAttribute("aria-pressed", String($("category").value === c));
+            const bars = node("span", undefined, "tracks");
+            for (const [i, v] of [b, a].entries()) {
+              const bar = node(
+                "span",
+                undefined,
+                "bar" + (i ? " candidate" : ""),
+              );
+              bar.style.width = (v === null ? 0 : (v / max) * 100) + "%";
+              bars.append(bar);
+            }
+            btn.append(
+              node("span", c),
+              bars,
+              node(
+                "span",
+                kind === "rate"
+                  ? percent(b) + " / " + percent(a)
+                  : (b ?? "—") + " / " + (a ?? "—") + " ms",
+                "chartvalue",
+              ),
+            );
+            btn.onclick = () => {
+              $("category").value = $("category").value === c ? "" : c;
+              this.chart();
+              this.rows();
+            };
+            return btn;
+          }),
+        );
+      };
+      rows = () => {
+        const q = $("search").value.toLowerCase(),
+          category = $("category").value,
+          state = $("state").value,
+          g = this.data.objects.gates;
+        const status = (r) =>
+          r.score === null
+            ? "pending"
+            : r.score >= g.min_score
+              ? "pass"
+              : "fail";
+        const rows = this.cases().filter(
+          (r) =>
+            (!category || r.category === category) &&
+            (!state || status(r) === state) &&
+            (!q ||
+              [r.id, r.question, r.expected]
+                .join(" ")
+                .toLowerCase()
+                .includes(q)),
+        );
+        $("rowCount").textContent = rows.length + " 条";
+        $("empty").hidden = rows.length > 0;
+        $("rows").replaceChildren(
+          ...rows.map((r) => {
+            const tr = node("tr");
+            const a = node("td", "#" + r.id);
+            a.append(node("small", r.category));
+            const b = node("td", r.question, "question");
+            b.append(node("small", r.expected));
+            tr.append(
+              a,
+              b,
+              node("td", r.baseline_score + " 分"),
+              node("td", r.score === null ? "—" : r.score + " 分"),
+              node("td", r.ms === null ? "—" : r.ms + " ms"),
+            );
+            const s = node("td");
+            s.append(
+              node(
+                "span",
+                { pending: "待测", pass: "通过", fail: "未通过" }[status(r)],
+                "badge " + status(r),
+              ),
+            );
+            const cell = node("td"),
+              button = node("button", this.online ? "复验" : "详情");
+            button.setAttribute(
+              "aria-label",
+              (this.online ? "复验" : "详情") + "用例 " + r.id,
+            );
+            button.onclick = () => this.openCase(r);
+            cell.append(button);
+            tr.append(s, cell);
+            return tr;
+          }),
+        );
+      };
+      open = (title, action) => {
+        this.opener = document.activeElement;
+        this.action = action;
+        this.formRevision = this.revision;
+        $("modalTitle").textContent = title;
+        $("modalBody").replaceChildren();
+        $("diff").hidden = true;
+        $("modalError").textContent = "";
+        $("prediction").textContent = "";
+        $("simulate").hidden = true;
+        for (const id of ["preview", "save"]) $(id).hidden = !action;
+        this.controls();
+        $("modal").showModal();
+      };
+      field = (label, id, value, max) => {
+        const l = node("label", label),
+          input = node("input");
+        input.id = id;
+        input.type = "number";
+        input.min = id === "ms" || id === "p95_ms" ? "1" : "0";
+        input.max = String(max);
+        input.step = "1";
+        input.value = value ?? "";
+        input.oninput = this.predict;
+        l.append(input);
+        $("modalBody").append(l);
+      };
+      openCase = (r) => {
+        this.open("复验用例 #" + r.id, { action: "case", id: r.id });
+        $("modalBody").append(
+          node("p", r.question),
+          node("p", "预期证据：" + r.expected),
+          node(
+            "p",
+            "基线 " +
+              r.baseline_score +
+              " 分 / " +
+              r.baseline_ms +
+              " ms；候选 " +
+              (r.score ?? "未测") +
+              " / " +
+              (r.ms ?? "—"),
+          ),
+        );
+        this.field("候选分数", "score", r.score, 100);
+        this.field("耗时（ms）", "ms", r.ms, 10000);
+        $("simulate").hidden = !this.online;
+        this.predict();
+      };
+      openGates = () => {
+        this.open("调整验收阈值", { action: "gates" });
+        for (const [k, label] of [
+          ["min_score", "最低分"],
+          ["pass_rate", "整体通过率（%）"],
+          ["p95_ms", "P95 上限（ms）"],
+        ])
+          this.field(
+            label,
+            k,
+            this.data.objects.gates[k],
+            k === "p95_ms" ? 10000 : 100,
+          );
+        this.predict();
+      };
+      openReview = () => {
+        this.open("编辑评审结论", { action: "review" });
+        const l = node("label", "评审结论"),
+          input = node("textarea");
+        input.id = "summary";
+        input.value = this.data.sections.review;
+        input.maxLength = 500;
+        l.append(input);
+        $("modalBody").append(l);
+      };
+      body = () => {
+        const b = { ...this.action, revision: this.formRevision };
+        if (b.action === "case")
+          for (const k of ["score", "ms"]) {
+            if (!$(k).value || !$(k).checkValidity())
+              throw Error("请填写合法的整数分数和耗时");
+            b[k] = Number($(k).value);
+          }
+        if (b.action === "gates")
+          for (const k of ["min_score", "pass_rate", "p95_ms"]) {
+            if (!$(k).value || !$(k).checkValidity())
+              throw Error("请填写合法的整数阈值");
+            b[k] = Number($(k).value);
+          }
+        if (b.action === "review") b.summary = $("summary").value.trim();
+        return b;
+      };
+      predict = () => {
+        try {
+          const b = this.body();
+          if (b.action === "case")
+            $("prediction").textContent =
+              "预测：" +
+              (b.score >= this.data.objects.gates.min_score
+                ? "通过"
+                : "未通过") +
+              " · " +
+              b.ms +
+              " ms";
+          if (b.action === "gates")
+            $("prediction").textContent =
+              "试算通过率 " +
+              percent(metrics(this.cases(), b).rate) +
+              " · 满足 " +
+              this.gateValues(b).filter(Boolean).length +
+              "/4 门槛（保存前看板不变）";
+        } catch (e) {
+          $("prediction").textContent = e.message;
+        }
+      };
+      request = async (path, body) => {
+        const response = await fetch(path, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        const p = await response.json();
+        if (!response.ok)
+          throw Error(
+            response.status === 409
+              ? "文件已变化；请关闭表单并重新读取，再应用修改。"
+              : p.error,
+          );
+        return p;
+      };
+      submit = async (save) => {
+        if (this.busy || !this.online) return;
+        try {
+          const b = this.body();
+          this.busy = true;
+          this.controls();
+          const p = await this.request(save ? "/api/save" : "/api/preview", b);
+          $("diff").hidden = false;
+          $("diff").textContent = p.diff || "没有变化";
+          if (save) {
+            this.lastDiff = p.diff;
+            this.accept(p);
+            this.formRevision = p.revision;
+            $("modalError").textContent = "已保存。";
+          }
+        } catch (e) {
+          $("modalError").textContent = e.message;
+        } finally {
+          this.busy = false;
+          this.controls();
+        }
+      };
+      submitCheck = async (index, done) => {
+        if (this.busy || !this.online) {
+          this.render();
+          return;
+        }
+        this.busy = true;
+        this.controls();
+        try {
+          const p = await this.request("/api/save", {
+            action: "check",
+            index,
+            done,
+            revision: this.revision,
+          });
+          this.lastDiff = p.diff;
+          this.accept(p);
+          $("error").textContent = "";
+        } catch (e) {
+          $("error").textContent = e.message;
+          this.render();
+        } finally {
+          this.busy = false;
+          this.controls();
+        }
+      };
+      wire = () => {
+        $("refresh").onclick = this.load;
+        $("search").oninput = this.rows;
+        $("category").onchange = () => {
+          this.chart();
+          this.rows();
+        };
+        $("state").onchange = this.rows;
+        $("chartMetric").onchange = this.chart;
+        $("clear").onclick = () => {
+          $("search").value = "";
+          $("category").value = "";
+          $("state").value = "";
+          this.chart();
+          this.rows();
+        };
+        $("editGates").onclick = this.openGates;
+        $("editReview").onclick = this.openReview;
+        $("source").onclick = () => {
+          this.open("源文件与最近差异", null);
+          $("modalBody").append(
+            node("h3", "最新读取的 Markdown"),
+            node("pre", this.source || "离线快照不包含原文。"),
+            node("h3", "最近一次成功写入的差异"),
+            node("pre", this.lastDiff || "本页面尚无写入。"),
+          );
+        };
+        $("close").onclick = () => $("modal").close();
+        $("modal").onclose = () => {
+          if (this.opener?.isConnected) this.opener.focus();
+          else $("refresh").focus();
+        };
+        $("preview").onclick = () => this.submit(false);
+        $("save").onclick = () => this.submit(true);
+        $("simulate").onclick = () => {
+          $("score").value = "94";
+          $("ms").value = "268";
+          this.predict();
+          $("prediction").textContent += " · 合成演示，不代表真实检索评测";
+        };
+        this.controls();
+      };
+    }
+    new Lab();
+  </script>
+</html>

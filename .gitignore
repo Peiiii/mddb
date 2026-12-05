@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+.local/
+dist/
+*.tgz
+node_modules/
+.DS_Store
+.agents/
+AGENTS.md
+.env
+.env.*

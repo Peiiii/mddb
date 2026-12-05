@@ -1,0 +1,100 @@
+# MDDB
+
+**A Markdown file you can query, edit and give to an agent.**
+
+Keep the original file in your editor and Git. MDDB projects tables into an in-memory SQLite database, applies narrow edits back to Markdown, and provides a local block workspace. There is no persistent side database.
+
+[中文](README.zh-CN.md) · [CLI and format](docs/cli.md) · [Resource API](docs/resource-api.md) · [Agent Skill](skills/mddb/SKILL.md) · [Examples](examples/README.md)
+
+## Install the Alpha
+
+Requires **Python 3.10+ on macOS or Linux**. The npm launcher additionally requires Node.js 18+. Windows users can use WSL; native Windows is not supported in this Alpha.
+
+Install from the public source with npm:
+
+```sh
+npm install -g git+https://github.com/Peiiii/mddb.git
+mddb --version
+```
+
+Or install the Python distribution from the same source:
+
+```sh
+pipx install 'git+https://github.com/Peiiii/mddb.git'
+```
+
+Versioned wheel and npm archives are attached to [GitHub Releases](https://github.com/Peiiii/mddb/releases). The npm package name is `@peiiii/mddb`, and the Python distribution name is `mddb-agent`. Registry publication status is recorded in the release notes; the source installation above does not depend on either registry. This project is independent of the existing unscoped npm package named `mddb`.
+
+## Try it in a minute
+
+```sh
+mddb init notebook.md
+mddb tables notebook.md
+mddb query notebook.md 'SELECT id,title,status FROM tasks' --format json
+
+# Preview; this does not write the file.
+mddb exec notebook.md "UPDATE tasks SET status='DONE' WHERE id=1" --dry-run
+# Save and read back.
+mddb exec notebook.md "UPDATE tasks SET status='DONE' WHERE id=1"
+mddb query notebook.md 'SELECT status FROM tasks WHERE id=1' --format json
+
+mddb get notebook.md objects.goals.limits.target_ms --format json
+mddb list check notebook.md signoff 'Tests pass'
+```
+
+`init` refuses to overwrite an existing file. `exec` changes one table per statement, preserving text outside that table. You can also write Frontmatter values, named Markdown sections, JSON/YAML objects and named checklists. See [the CLI contract](docs/cli.md).
+
+## Give your agent the Skill
+
+```sh
+# Install into this project's skill directory. Existing modified skills are protected.
+mddb skill install --target .agents/skills
+# Or inspect the bundled location:
+mddb skill path
+```
+
+The same [skills/mddb](skills/mddb) directory can be copied into a supported agent's skill directory. The Skill teaches discovery, SQL and path operations, preview/write/read-back, list-versus-table semantics and revision-bound HTTP edits. Skill installation does not authorize unrelated file changes or network exposure.
+
+Try: “Use MDDB to mark task 1 done in notebook.md. Preview the change first, then save and verify.”
+
+## Local workspace and resource API
+
+```sh
+mddb workspace --directory ./notes --seed --port 8772
+```
+
+Open the printed loopback URL. `--seed` copies only missing sample documents; omit it to open a directory without adding examples. The current interface is in Chinese.
+
+- Edit headings, paragraphs, managed list/task entries and Markdown tables.
+- Lists have entry, detail and memo-card views. Tables independently have grid, board and card views.
+- Unknown Markdown, nested lists, code and HTML remain read-only source. Code and HTML are not executed.
+- Each managed block can have a stable standalone URL and resource API. The AI-prompt button first opens a preview, then offers an explicit copy action.
+- Resource writes require the latest document revision; stale writes return HTTP 409. Read the [API contract](docs/resource-api.md).
+
+The service binds to loopback and has no accounts or permissions system. It is intended for trusted local use, not internet hosting.
+
+## Examples and reports
+
+Clone the repository and run `python3 examples/serve.py` for a project board, expense report and simulated retrieval evaluation lab. All fixture data is synthetic. Use `mddb render FILE --template TEMPLATE -o report.html` to embed a data snapshot in a standalone HTML report, or `mddb serve FILE --template TEMPLATE` for a read-only live view.
+
+## Boundaries
+
+This is an **Alpha** for a single UTF-8 file, small datasets and low concurrency. SQL tables support inferred or explicit scalar types, primary-key validation, JOIN, INSERT/UPSERT, UPDATE, DELETE and ADD COLUMN. Empty cells become NULL. General SQLite schema changes are not all persistable in Markdown.
+
+Writes check the source hash and inode, lock and atomically replace the file. An editor that ignores these locks can still race in the final check-to-replace window. There are no cross-file transactions, persistent indexes, multi-user permissions or complete CommonMark editing guarantees. Keep important files in version control.
+
+## Development
+
+Python runtime dependencies: **standard library only**. Build dependencies are isolated by the packaging tool. npm has no runtime npm dependencies and starts the bundled Python core; it does not download Python or install packages in a postinstall hook.
+
+```sh
+python3 -m unittest discover -s tests -v
+bash tests/spec-smoke.sh
+node --test tests/npm.test.mjs
+python3 scripts/check_release.py
+uv build
+npm pack --pack-destination dist
+python3 scripts/verify_install.py
+```
+
+See [the release contract](docs/designs/alpha-release.md) and [contributing guide](CONTRIBUTING.md). Licensed under [MIT](LICENSE).

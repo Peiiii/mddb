@@ -1,0 +1,2691 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>文档工作空间 · MDDB</title>
+  <style>
+    .app.resource-view {
+      grid-template-columns: 1fr;
+    }
+    .resource-view .sidebar,
+    .resource-view #menu,
+    .resource-view #source,
+    .resource-view #download,
+    .resource-view .append {
+      display: none !important;
+    }
+    .managed-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .managed-controls {
+      display: flex;
+      gap: 7px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .managed-controls input {
+      flex: 1;
+      min-width: 120px;
+      font-size: 12px;
+    }
+    .managed-controls select {
+      font-size: 11px;
+    }
+    .managed-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .managed-row:last-child {
+      border: 0;
+    }
+    .managed-main {
+      flex: 1;
+      min-width: 0;
+    }
+    .managed-title {
+      background: none;
+      border: 0;
+      padding: 0;
+      font-size: 14px;
+      justify-content: flex-start;
+      text-align: left;
+      overflow-wrap: anywhere;
+    }
+    .managed-body {
+      font-size: 13px;
+      line-height: 1.8;
+      white-space: pre-wrap;
+      margin: 8px 0;
+      color: #75836b;
+    }
+    .managed-actions {
+      display: flex;
+      gap: 3px;
+    }
+    .managed-actions button {
+      font-size: 10px;
+      padding: 5px 7px;
+    }
+    .managed-head button {
+      font-size: 11px;
+    }
+    .resource-link {
+      display: block;
+      word-break: break-all;
+      margin: 8px 0;
+      font:
+        12px/1.8 ui-monospace,
+        monospace;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+    :root {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 14px;
+      color: #28362f;
+      background: #fff;
+      --ink: #20392e;
+      --muted: #7b867e;
+      --line: #e8ece6;
+      --green: #24654d;
+      --light: #eff4ed;
+      --paper: #fafbf8;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+    }
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+      color: inherit;
+    }
+    button,
+    a,
+    input,
+    textarea,
+    select {
+      -webkit-tap-highlight-color: transparent;
+    }
+    button {
+      cursor: pointer;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fff;
+      padding: 8px 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition:
+        background 0.15s,
+        border-color 0.15s,
+        transform 0.15s;
+    }
+    button:hover {
+      background: var(--light);
+      border-color: #d4dfd3;
+    }
+    button:active {
+      transform: translateY(1px);
+    }
+    button:disabled {
+      cursor: default;
+      opacity: 0.45;
+    }
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible,
+    select:focus-visible,
+    a:focus-visible {
+      outline: 3px solid #b6d4bb;
+      outline-offset: 2px;
+    }
+    button.primary {
+      background: var(--green);
+      border-color: var(--green);
+      color: white;
+    }
+    button.primary:hover {
+      background: #1e523f;
+    }
+    .quiet {
+      border-color: transparent;
+      background: transparent;
+    }
+    .danger {
+      color: #a45245;
+    }
+    svg {
+      width: 17px;
+      height: 17px;
+      flex: none;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    input,
+    textarea,
+    select {
+      border: 1px solid #dfe6dc;
+      border-radius: 6px;
+      background: #fff;
+      padding: 9px 10px;
+      max-width: 100%;
+    }
+    textarea {
+      resize: vertical;
+      line-height: 1.7;
+    }
+    input[type="checkbox"] {
+      accent-color: var(--green);
+      width: 17px;
+      height: 17px;
+      cursor: pointer;
+      margin: 3px 0 0;
+    }
+    input[type="search"] {
+      min-width: 0;
+    }
+    a {
+      color: var(--green);
+    }
+    .app {
+      display: grid;
+      grid-template-columns: 232px minmax(0, 1fr);
+      height: 100dvh;
+    }
+    .sidebar {
+      background: #f6f8f3;
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      padding: 24px 15px 15px;
+      min-width: 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 10px 26px;
+    }
+    .mark {
+      width: 31px;
+      height: 31px;
+      background: #24553f;
+      color: #fff;
+      border-radius: 9px;
+      font: bold 18px/31px Georgia;
+      text-align: center;
+    }
+    .brand strong {
+      display: block;
+      font-size: 14px;
+    }
+    .brand small {
+      display: block;
+      margin-top: 4px;
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.12em;
+    }
+    .side-actions {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 19px;
+    }
+    .side-actions button:first-child {
+      flex: 1;
+      justify-content: flex-start;
+    }
+    .side-search {
+      width: 100%;
+      background: transparent;
+      border-color: var(--line);
+      font-size: 12px;
+      margin-bottom: 23px;
+    }
+    .navlabel {
+      font-size: 10px;
+      color: #929a90;
+      letter-spacing: 0.1em;
+      padding: 0 10px;
+      margin-bottom: 10px;
+    }
+    .files {
+      display: grid;
+      gap: 5px;
+      align-content: start;
+      flex: 1;
+      overflow: auto;
+    }
+    .file {
+      width: 100%;
+      justify-content: flex-start;
+      text-align: left;
+      border: 0;
+      padding: 10px 12px;
+      background: transparent;
+      overflow: hidden;
+    }
+    .file span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .file[aria-current="true"] {
+      background: #e5eddf;
+      color: #28553c;
+      font-weight: 600;
+    }
+    .file svg {
+      width: 15px;
+      color: #8b9787;
+    }
+    .file[aria-current="true"] svg {
+      color: var(--green);
+    }
+    .side-footer {
+      font-size: 11px;
+      color: #939b8f;
+      border-top: 1px solid var(--line);
+      padding: 17px 10px 3px;
+      display: flex;
+      gap: 7px;
+      align-items: center;
+    }
+    .side-footer i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #7d9b73;
+    }
+    .main {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .topbar {
+      height: 64px;
+      flex: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 30px;
+      border-bottom: 1px solid var(--line);
+    }
+    .breadcrumb {
+      display: flex;
+      gap: 9px;
+      align-items: center;
+      color: #a1a89e;
+      font-size: 12px;
+      min-width: 0;
+    }
+    .breadcrumb strong {
+      font-weight: 500;
+      color: #647261;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      overflow: hidden;
+    }
+    .top-actions {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+      flex: none;
+    }
+    .top-actions button {
+      font-size: 12px;
+      padding: 7px 9px;
+    }
+    .saved {
+      color: #85927c;
+      font-size: 11px;
+      margin-right: 13px;
+      white-space: nowrap;
+    }
+    .saved.busy {
+      color: #ae8a39;
+    }
+    .saved.error {
+      color: #aa5c4b;
+    }
+    .mobile-menu {
+      display: none;
+    }
+    .content-scroll {
+      overflow: auto;
+      flex: 1;
+      background: var(--paper);
+      scroll-behavior: smooth;
+    }
+    .document {
+      max-width: 1060px;
+      margin: 32px auto 90px;
+      background: white;
+      min-height: calc(100% - 70px);
+      padding: 48px 62px 40px;
+      border: 1px solid #edf0e8;
+      border-radius: 11px;
+      box-shadow: 0 4px 30px #273d2503;
+    }
+    .document-meta {
+      font-size: 10px;
+      color: #97a08f;
+      letter-spacing: 0.12em;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 26px;
+    }
+    .document-meta svg {
+      width: 13px;
+      height: 13px;
+    }
+    .block {
+      position: relative;
+      padding: 11px 10px;
+      margin: 0 -10px;
+      border-radius: 7px;
+      transition:
+        background 0.16s,
+        box-shadow 0.16s;
+    }
+    .block:hover {
+      background: #fcfdf9;
+    }
+    .block:focus-within {
+      box-shadow: 0 0 0 1px #e5ebdf;
+    }
+    .block-tools {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      opacity: 0;
+      display: flex;
+      gap: 3px;
+      z-index: 1;
+      transition: opacity 0.15s;
+      background: #fff;
+      border-radius: 6px;
+    }
+    .block:hover > .block-tools,
+    .block:focus-within > .block-tools {
+      opacity: 1;
+    }
+    .block-tools button {
+      font-size: 10px;
+      padding: 5px 8px;
+      color: #8b9783;
+    }
+    .block h1,
+    .block h2,
+    .block h3,
+    .block h4,
+    .block h5,
+    .block h6 {
+      color: #283c2e;
+      line-height: 1.45;
+      letter-spacing: -0.03em;
+      margin: 0;
+    }
+    .block h1 {
+      font-size: 31px;
+      margin-bottom: 3px;
+    }
+    .block h2 {
+      font-size: 19px;
+      margin-top: 17px;
+    }
+    .block h3 {
+      font-size: 16px;
+      margin-top: 12px;
+    }
+    .prose {
+      font-size: 14px;
+      line-height: 1.95;
+      color: #65705e;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .prose code {
+      background: #f0f3ea;
+      padding: 2px 5px;
+      border-radius: 4px;
+      color: #53634a;
+      font-size: 12px;
+    }
+    .prose strong {
+      color: #384b31;
+      font-weight: 600;
+    }
+    .tasks {
+      display: grid;
+      gap: 11px;
+      padding: 1px 0;
+    }
+    .task {
+      display: flex;
+      gap: 11px;
+      align-items: flex-start;
+      line-height: 1.8;
+      color: #535f4d;
+    }
+    .task .completed {
+      text-decoration: line-through;
+      color: #a4ac9b;
+    }
+    .task-count {
+      font-size: 10px;
+      color: #9ba58e;
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .progress-track {
+      width: 70px;
+      height: 3px;
+      background: #edf1e6;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .progress-track i {
+      height: 100%;
+      display: block;
+      background: #9cb98b;
+      transition: width 0.2s;
+    }
+    .plain-list {
+      margin: 0;
+      padding-left: 22px;
+      color: #65705e;
+      line-height: 2;
+    }
+    .plain-list li::marker {
+      color: #a0b194;
+    }
+    .table-block {
+      padding-top: 14px;
+      padding-bottom: 17px;
+    }
+    .table-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .table-name {
+      font-size: 11px;
+      color: #87947b;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .table-name svg {
+      width: 13px;
+    }
+    .views {
+      display: flex;
+      padding: 2px;
+      background: #f2f5ed;
+      border-radius: 6px;
+      gap: 2px;
+    }
+    .views button {
+      border: 0;
+      background: transparent;
+      padding: 5px 8px;
+      font-size: 10px;
+      color: #89957e;
+    }
+    .views button[aria-pressed="true"] {
+      background: white;
+      color: #46643a;
+      box-shadow: 0 1px 3px #233c2510;
+    }
+    .table-controls {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 11px;
+    }
+    .table-controls input {
+      flex: 1;
+      min-width: 110px;
+      width: 130px;
+      font-size: 11px;
+      padding: 7px 9px;
+    }
+    .table-controls select {
+      font-size: 10px;
+      padding: 7px;
+      max-width: 150px;
+    }
+    .table-controls button {
+      font-size: 10px;
+      padding: 7px 8px;
+    }
+    .table-scroller {
+      overflow: auto;
+      max-width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+    }
+    table {
+      border-collapse: collapse;
+      min-width: 100%;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    th {
+      text-align: left;
+      font-size: 10px;
+      font-weight: 500;
+      color: #849278;
+      background: #f7f9f3;
+    }
+    th,
+    td {
+      padding: 12px 13px;
+      border-bottom: 1px solid #edf1e7;
+    }
+    tr:last-child td {
+      border-bottom: 0;
+    }
+    td {
+      color: #5d6e50;
+      max-width: 350px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    td:first-child {
+      color: #3b5031;
+    }
+    td button {
+      font-size: 10px;
+      padding: 4px 7px;
+      border-color: transparent;
+      color: #8b9981;
+    }
+    td:first-child button {
+      font-size: 12px;
+      color: #465e39;
+      padding: 0;
+      justify-content: flex-start;
+      text-align: left;
+      max-width: 300px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pill {
+      display: inline-block;
+      padding: 3px 7px;
+      border-radius: 4px;
+      font-size: 10px;
+      background: #edf4e5;
+      color: #71915d;
+    }
+    .pill[data-tone="1"] {
+      background: #f8f1df;
+      color: #a98b4c;
+    }
+    .pill[data-tone="2"] {
+      background: #e8eef7;
+      color: #6d8bab;
+    }
+    .table-summary {
+      font-size: 10px;
+      color: #99a58c;
+      margin-top: 9px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .group-title {
+      font-size: 11px;
+      color: #788a6c;
+      margin: 14px 0 9px;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .record-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 10px;
+    }
+    .record {
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 16px;
+      min-width: 0;
+      background: white;
+    }
+    .record h4 {
+      font-size: 13px;
+      line-height: 1.5;
+      margin: 0 0 13px;
+      overflow-wrap: anywhere;
+    }
+    .record p {
+      font-size: 11px;
+      color: #8c9980;
+      line-height: 1.7;
+      margin: 4px 0;
+      overflow-wrap: anywhere;
+    }
+    .record button {
+      font-size: 10px;
+      margin-top: 10px;
+      padding: 5px 9px;
+    }
+    .kanban {
+      display: flex;
+      gap: 12px;
+      overflow: auto;
+      padding-bottom: 5px;
+    }
+    .lane {
+      flex: 0 0 220px;
+      background: #f7f9f3;
+      border-radius: 7px;
+      padding: 12px;
+      min-width: 0;
+    }
+    .lane > .record {
+      margin-top: 10px;
+    }
+    .lane h5 {
+      font-size: 11px;
+      font-weight: 500;
+      color: #8a997e;
+      margin: 0;
+    }
+    .readonly {
+      background: #f8f9f5;
+      border: 1px solid #edf0e7;
+      border-radius: 7px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+    .readonly-head {
+      padding: 10px 13px;
+      font-size: 10px;
+      color: #95a087;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #edf0e7;
+    }
+    .readonly pre {
+      font:
+        12px/1.8 ui-monospace,
+        SFMono-Regular,
+        Menlo,
+        monospace;
+      color: #75846b;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      padding: 15px;
+      margin: 0;
+    }
+    .readonly summary {
+      cursor: pointer;
+      padding: 10px 13px;
+      color: #96a188;
+      font-size: 10px;
+    }
+    .readonly details pre {
+      border-top: 1px solid var(--line);
+    }
+    .divider {
+      height: 1px;
+      background: var(--line);
+      margin: 12px 0;
+    }
+    .append {
+      border-top: 1px solid var(--line);
+      margin-top: 28px;
+      padding-top: 22px;
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .append > span {
+      font-size: 10px;
+      color: #a4ad9a;
+      margin-right: 5px;
+    }
+    .append button {
+      font-size: 11px;
+      border-style: dashed;
+      color: #8b9d7a;
+      background: #fcfdf9;
+    }
+    .empty {
+      padding: 40px 20px;
+      text-align: center;
+      color: #a0ab94;
+      font-size: 13px;
+      line-height: 1.9;
+    }
+    .banner {
+      margin: 15px auto 0;
+      max-width: 1060px;
+      padding: 12px 17px;
+      border: 1px solid #edddcf;
+      border-radius: 8px;
+      background: #fcf6ed;
+      color: #a77a56;
+      font-size: 12px;
+      white-space: pre-wrap;
+    }
+    .banner:empty {
+      display: none;
+    }
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: calc(50% + 110px);
+      transform: translateX(-50%);
+      padding: 11px 17px;
+      background: #254b34;
+      color: #f5faee;
+      box-shadow: 0 5px 25px #1b3e251d;
+      border-radius: 9px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 10;
+      animation: toast-in 0.2s ease-out;
+    }
+    .toast[hidden] {
+      display: none;
+    }
+    .toast button {
+      background: #ffffff15;
+      border-color: #ffffff25;
+      color: white;
+      font-size: 11px;
+      padding: 5px 10px;
+    }
+    dialog {
+      width: min(650px, calc(100% - 28px));
+      max-height: 90dvh;
+      overflow: auto;
+      border: 1px solid #dce5d5;
+      border-radius: 12px;
+      padding: 25px;
+      color: inherit;
+      box-shadow: 0 18px 100px #23412820;
+      animation: modal-in 0.16s ease-out;
+    }
+    dialog::backdrop {
+      background: #18372350;
+      backdrop-filter: blur(2px);
+    }
+    dialog.wide {
+      width: min(960px, calc(100% - 28px));
+    }
+    .dialog-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 19px;
+    }
+    .dialog-head h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .dialog-head button {
+      font-size: 11px;
+    }
+    .form-field {
+      display: grid;
+      gap: 7px;
+      font-size: 11px;
+      color: #7f8e71;
+      margin: 15px 0;
+    }
+    .form-field input,
+    .form-field textarea {
+      font-size: 13px;
+      color: #435739;
+      width: 100%;
+    }
+    .form-field textarea.editor {
+      min-height: 240px;
+      font:
+        13px/1.8 ui-monospace,
+        SFMono-Regular,
+        Menlo,
+        monospace;
+      tab-size: 2;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 17px;
+    }
+    .form-grid .form-field {
+      margin: 9px 0;
+    }
+    .form-grid textarea {
+      min-height: 70px;
+    }
+    .form-hint {
+      color: #9ca68f;
+      font-size: 11px;
+      line-height: 1.9;
+      margin: 8px 0 13px;
+    }
+    .dialog-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 7px;
+      margin-top: 22px;
+      flex-wrap: wrap;
+    }
+    .dialog-actions button {
+      font-size: 12px;
+    }
+    .diff {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      max-height: 270px;
+      overflow: auto;
+      font:
+        11px/1.8 ui-monospace,
+        monospace;
+      background: #f5f8f0;
+      border-radius: 7px;
+      padding: 14px;
+      color: #7b8e68;
+    }
+    .form-error {
+      color: #ac634d;
+      font-size: 12px;
+      line-height: 1.8;
+      white-space: pre-wrap;
+    }
+    .source {
+      font:
+        12px/1.85 ui-monospace,
+        monospace;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #7a896e;
+    }
+    .mobile-shade {
+      display: none;
+    }
+    @keyframes modal-in {
+      from {
+        opacity: 0;
+        transform: translateY(7px);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+    @keyframes toast-in {
+      from {
+        opacity: 0;
+        bottom: 18px;
+      }
+      to {
+        opacity: 1;
+        bottom: 24px;
+      }
+    }
+    @media (min-width: 1500px) {
+      .document {
+        max-width: 1120px;
+        padding: 55px 78px;
+      }
+    }
+    @media (max-width: 1150px) {
+      .document {
+        margin: 22px;
+        padding: 35px 32px;
+      }
+      .topbar {
+        padding: 0 22px;
+      }
+      .saved {
+        margin-right: 3px;
+      }
+    }
+    @media (max-width: 760px) {
+      .app {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .sidebar {
+        position: fixed;
+        z-index: 30;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 250px;
+        transform: translateX(-100%);
+        transition: transform 0.2s;
+      }
+      .app.nav-open .sidebar {
+        transform: translateX(0);
+      }
+      .mobile-shade {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: #18372355;
+        z-index: 25;
+        border: 0;
+        border-radius: 0;
+      }
+      .app.nav-open .mobile-shade {
+        display: block;
+      }
+      .mobile-menu {
+        display: inline-flex;
+        padding: 5px;
+      }
+      .topbar {
+        height: 56px;
+        padding: 0 12px;
+        gap: 5px;
+      }
+      .breadcrumb {
+        font-size: 11px;
+        gap: 4px;
+      }
+      .breadcrumb > .muted,
+      .breadcrumb > .slash {
+        display: none;
+      }
+      .top-actions {
+        gap: 0;
+      }
+      .top-actions button {
+        font-size: 10px;
+        padding: 6px;
+      }
+      .top-actions button svg {
+        display: none;
+      }
+      .saved {
+        font-size: 9px;
+        margin: 0 4px;
+        max-width: 48px;
+        overflow: hidden;
+      }
+      .document {
+        margin: 13px 10px 70px;
+        padding: 27px 21px;
+        min-height: calc(100% - 35px);
+        border-radius: 8px;
+      }
+      .document-meta {
+        font-size: 9px;
+        letter-spacing: 0.05em;
+        margin-bottom: 18px;
+      }
+      .block h1 {
+        font-size: 25px;
+      }
+      .block h2 {
+        font-size: 18px;
+      }
+      .prose {
+        font-size: 13px;
+        line-height: 1.95;
+      }
+      .block-tools {
+        position: static;
+        justify-content: flex-end;
+        opacity: 1;
+        background: transparent;
+        margin: 0 0 1px;
+        height: 20px;
+      }
+      .block-tools button {
+        padding: 3px 5px;
+        font-size: 9px;
+      }
+      .block {
+        padding-top: 8px;
+        padding-bottom: 8px;
+      }
+      .table-head {
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .table-controls select {
+        max-width: 125px;
+      }
+      .table-controls input {
+        width: 100%;
+        flex-basis: 100%;
+      }
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .record-grid {
+        grid-template-columns: 1fr;
+      }
+      .toast {
+        left: 50%;
+        max-width: calc(100% - 26px);
+        width: max-content;
+      }
+      .banner {
+        margin: 10px;
+        font-size: 11px;
+      }
+      dialog {
+        padding: 19px;
+      }
+      .top-actions button {
+        white-space: nowrap;
+      }
+      .sidebar .side-actions button {
+        min-height: 34px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+  <body>
+    <div class="app" id="app">
+      <button
+        class="mobile-shade"
+        id="shade"
+        aria-label="关闭文档导航"
+      ></button>
+      <aside class="sidebar" aria-label="文档导航">
+        <div class="brand">
+          <div class="mark">m</div>
+          <div><strong>文档工作空间</strong><small>MDDB WORKSPACE</small></div>
+        </div>
+        <div class="side-actions">
+          <button id="newDoc">＋ 新建文档</button
+          ><button id="import" title="导入 Markdown">导入</button
+          ><input
+            type="file"
+            id="fileInput"
+            accept=".md,text/markdown,text/plain"
+            hidden
+          />
+        </div>
+        <input
+          class="side-search"
+          id="fileSearch"
+          type="search"
+          aria-label="搜索文档"
+          placeholder="搜索文档…"
+        />
+        <div class="navlabel">我的文档</div>
+        <nav class="files" id="files"></nav>
+        <div class="side-footer">
+          <i></i><span>内容留在你的 Markdown 里</span>
+        </div>
+      </aside>
+      <div class="main">
+        <header class="topbar">
+          <div class="breadcrumb">
+            <button
+              id="menu"
+              class="quiet mobile-menu"
+              aria-label="打开文档导航"
+            >
+              ☰</button
+            ><span class="muted">我的文档</span><span class="slash">/</span
+            ><strong id="filename">选择一份文档</strong>
+          </div>
+          <div class="top-actions">
+            <span id="saveState" class="saved" role="status">连接中</span
+            ><button id="source" class="quiet">原文</button
+            ><button id="download" class="quiet">导出</button
+            ><button id="reload" class="quiet">重新读取</button>
+          </div>
+        </header>
+        <div class="content-scroll" id="scroll">
+          <p id="error" class="banner" role="alert"></p>
+          <main class="document" id="document">
+            <div class="empty">正在打开你的工作空间…</div>
+          </main>
+        </div>
+      </div>
+    </div>
+    <div class="toast" id="toast" role="status" hidden>
+      <span id="toastText"></span><button id="undo" hidden>撤销</button>
+    </div>
+    <dialog id="modal">
+      <div class="dialog-head">
+        <h2 id="modalTitle"></h2>
+        <button id="closeModal" class="quiet" aria-label="关闭编辑器">
+          关闭
+        </button>
+      </div>
+      <div id="modalBody"></div>
+      <p class="form-error" id="modalError" role="alert"></p>
+      <pre class="diff" id="diff" hidden></pre>
+      <div class="dialog-actions">
+        <button id="copyPrompt" class="primary" hidden>一键复制</button>
+        <button id="preview">预览差异</button
+        ><button id="save" class="primary">保存修改</button>
+      </div>
+    </dialog>
+    <dialog id="confirm">
+      <div class="dialog-head"><h2 id="confirmTitle"></h2></div>
+      <p id="confirmText" class="form-hint"></p>
+      <div class="dialog-actions">
+        <button id="confirmNo">取消</button
+        ><button id="confirmYes" class="primary">确认</button>
+      </div>
+    </dialog>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      function node(tag, text, cls) {
+        const e = document.createElement(tag);
+        if (text !== undefined) e.textContent = String(text);
+        if (cls) e.className = cls;
+        return e;
+      }
+      const paths = {
+        file: ["M6 3h8l4 4v14H6z", "M14 3v5h5", "M9 12h6", "M9 16h6"],
+        table: ["M3 4h18v16H3z", "M3 9h18", "M9 9v11"],
+        edit: ["m4 16 11-11 4 4L8 20H4z", "m13 7 4 4"],
+        lock: ["M5 10h14v11H5z", "M8 10V6a4 4 0 0 1 8 0v4"],
+        plus: ["M12 5v14", "M5 12h14"],
+      };
+      function icon(name) {
+        const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        s.setAttribute("viewBox", "0 0 24 24");
+        s.setAttribute("aria-hidden", "true");
+        for (const d of paths[name] || paths.file) {
+          const p = document.createElementNS(s.namespaceURI, "path");
+          p.setAttribute("d", d);
+          s.append(p);
+        }
+        return s;
+      }
+      function button(text, handler, cls = "") {
+        const e = node("button", text, cls);
+        e.type = "button";
+        e.onclick = handler;
+        return e;
+      }
+      function inline(text) {
+        const fragment = document.createDocumentFragment();
+        const re = /(\*\*([^*]+)\*\*|`([^`]+)`|\[([^\]]+)\]\(([^)]+)\))/g;
+        let position = 0;
+        for (const m of String(text).matchAll(re)) {
+          fragment.append(
+            document.createTextNode(String(text).slice(position, m.index)),
+          );
+          if (m[2]) fragment.append(node("strong", m[2]));
+          else if (m[3]) fragment.append(node("code", m[3]));
+          else if (/^(https?:\/\/|mailto:)/i.test(m[5])) {
+            const a = node("a", m[4]);
+            a.href = m[5];
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+            fragment.append(a);
+          } else fragment.append(document.createTextNode(m[0]));
+          position = m.index + m[0].length;
+        }
+        fragment.append(document.createTextNode(String(text).slice(position)));
+        return fragment;
+      }
+      const display = (value) =>
+        value === null
+          ? "—"
+          : typeof value === "boolean"
+            ? value
+              ? "是"
+              : "否"
+            : String(value);
+      class WorkspaceApp {
+        resource = new URL(location.href).searchParams.get("resource");
+        listViews = new Map();
+        payload = null;
+        files = [];
+        busy = false;
+        connected = false;
+        views = new Map();
+        lastDiff = "";
+        formBuilder = null;
+        formRevision = null;
+        formFile = null;
+        initialForm = "";
+        opener = null;
+        toastTimer = null;
+        undoAction = null;
+        constructor() {
+          this.wire();
+          this.start();
+        }
+        wire = () => {
+          $("newDoc").onclick = () => this.newDocument();
+          $("import").onclick = () => $("fileInput").click();
+          $("fileInput").onchange = this.importFile;
+          $("fileSearch").oninput = this.renderFiles;
+          $("reload").onclick = () => this.openDocument(this.payload?.name);
+          $("source").onclick = this.showSource;
+          $("download").onclick = this.download;
+          $("menu").onclick = () => $("app").classList.toggle("nav-open");
+          $("shade").onclick = () => $("app").classList.remove("nav-open");
+          $("closeModal").onclick = this.requestClose;
+          $("modal").oncancel = (e) => {
+            e.preventDefault();
+            this.requestClose();
+          };
+          $("modal").onclose = () => {
+            if (this.opener?.isConnected) this.opener.focus();
+            else $("reload").focus();
+          };
+          $("preview").onclick = () => this.submit(false);
+          $("save").onclick = () => this.submit(true);
+          $("undo").onclick = this.undo;
+          window.addEventListener("beforeunload", (e) => {
+            if ($("modal").open && this.dirty()) {
+              e.preventDefault();
+              e.returnValue = "";
+            }
+          });
+          this.controls();
+        };
+        start = async () => {
+          if (this.resource) {
+            $("app").classList.add("resource-view");
+            await this.openDocument();
+            return;
+          }
+          try {
+            const data = await this.get("/api/files");
+            this.files = data.files;
+            this.renderFiles();
+            const requested = new URL(location.href).searchParams.get("doc");
+            const file = this.files.includes(requested)
+              ? requested
+              : this.files.includes("开始使用.md")
+                ? "开始使用.md"
+                : this.files[0];
+            if (file) await this.openDocument(file);
+            else {
+              $("document").replaceChildren(
+                node(
+                  "div",
+                  "还没有文档。点击“新建文档”，或导入一份 Markdown。",
+                  "empty",
+                ),
+              );
+              this.setState("尚无文档");
+            }
+          } catch (e) {
+            this.error(e.message);
+          }
+        };
+        get = async (path) => {
+          const r = await fetch(path, { cache: "no-store" });
+          const p = await r.json();
+          if (!r.ok) throw Error(p.error || "读取失败");
+          return p;
+        };
+        request = async (path, body) => {
+          if (this.resource && ["/api/save", "/api/preview"].includes(path)) {
+            const { file, block, ...rest } = body;
+            body = rest;
+            path =
+              "/api/resources/" +
+              this.resource +
+              (path === "/api/preview" ? "/preview" : "");
+          }
+          const r = await fetch(path, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body),
+          });
+          const p = await r.json();
+          if (!r.ok)
+            throw Error(
+              (r.status === 409 ? "版本冲突：" : "") + (p.error || "保存失败"),
+            );
+          return p;
+        };
+        setState = (text, error = false) => {
+          $("saveState").textContent = text;
+          $("saveState").className =
+            "saved" + (error ? " error" : this.busy ? " busy" : "");
+        };
+        error = (message) => {
+          $("error").textContent = message;
+          this.setState("操作失败", true);
+        };
+        controls = () => {
+          for (const el of document.querySelectorAll("[data-write]"))
+            el.disabled = this.busy || !this.connected;
+          for (const id of ["newDoc", "import", "reload"])
+            $(id).disabled = this.busy;
+          for (const id of ["source", "download"])
+            $(id).disabled = this.busy || !this.payload;
+          for (const id of ["preview", "save"])
+            $(id).disabled = this.busy || !this.formBuilder || !this.connected;
+          $("closeModal").disabled = this.busy;
+          $("copyPrompt").disabled = this.busy;
+          for (const el of $("files").querySelectorAll("button"))
+            el.disabled = this.busy;
+        };
+        openDocument = async (name) => {
+          if (this.busy) return;
+          if (!name && !this.resource) {
+            await this.start();
+            return;
+          }
+          this.busy = true;
+          this.setState("正在读取…");
+          this.controls();
+          try {
+            const p = await this.get(
+              this.resource
+                ? "/api/resources/" + this.resource
+                : "/api/document?name=" + encodeURIComponent(name),
+            );
+            const switched = this.payload?.name !== p.name;
+            if (switched) this.lastDiff = "";
+            this.connected = true;
+            this.accept(p);
+            this.clearToast();
+            $("error").textContent = "";
+            this.setState("已保存");
+            if (switched) $("scroll").scrollTop = 0;
+            $("app").classList.remove("nav-open");
+            const url = new URL(location.href);
+            if (!this.resource) url.searchParams.set("doc", name);
+            history.replaceState(null, "", url);
+          } catch (e) {
+            this.connected = false;
+            this.error(e.message);
+          } finally {
+            this.busy = false;
+            this.controls();
+          }
+        };
+        accept = (p) => {
+          this.payload = p;
+          this.files = p.files;
+          $("filename").textContent = p.name.replace(/\.md$/, "");
+          document.title = p.name.replace(/\.md$/, "") + " · 文档工作空间";
+          this.renderFiles();
+          this.renderDocument();
+        };
+        renderFiles = () => {
+          const q = $("fileSearch").value.toLowerCase();
+          const files = this.files.filter((f) => f.toLowerCase().includes(q));
+          $("files").replaceChildren(
+            ...files.map((name) => {
+              const b = button("", () => this.openDocument(name), "file");
+              b.append(icon("file"), node("span", name.replace(/\.md$/, "")));
+              b.setAttribute(
+                "aria-current",
+                String(this.payload?.name === name),
+              );
+              b.title = name;
+              return b;
+            }),
+          );
+          if (!files.length)
+            $("files").append(node("div", "没有匹配的文档", "empty"));
+        };
+        renderDocument = () => {
+          const p = this.payload;
+          const visible = p.document.blocks.filter(
+            (b) => !["blank", "bom", "anchor"].includes(b.kind),
+          );
+          const meta = node("div", undefined, "document-meta");
+          meta.append(
+            icon("file"),
+            node("span", "MARKDOWN · " + visible.length + " 个内容块"),
+          );
+          const elements = visible.map(this.renderBlock);
+          const append = node("div", undefined, "append");
+          append.append(node("span", "添加内容"));
+          for (const [kind, label] of [
+            ["text", "文字"],
+            ["tasks", "待办"],
+            ["table", "表格"],
+            ["list", "列表"],
+            ["heading", "标题"],
+          ]) {
+            const b = button("＋ " + label, () => this.append(kind));
+            b.dataset.write = "";
+            b.setAttribute("aria-label", "添加" + label + "块");
+            append.append(b);
+          }
+          $("document").replaceChildren(meta, ...elements, append);
+          if (!visible.length)
+            $("document").insertBefore(
+              node(
+                "div",
+                "这是一张空白的纸。先添加一段文字或一张表。",
+                "empty",
+              ),
+              append,
+            );
+          this.controls();
+        };
+        tools = (block, container) => {
+          if (!block.editable) return;
+          const tools = node("div", undefined, "block-tools");
+          const edit = button("编辑", () => this.editBlock(block), "quiet");
+          edit.prepend(icon("edit"));
+          edit.dataset.write = "";
+          edit.setAttribute(
+            "aria-label",
+            "编辑" + this.kindName(block.kind) + " " + block.id,
+          );
+          tools.append(edit);
+          container.append(tools);
+        };
+        kindName = (kind) =>
+          ({
+            heading: "标题",
+            text: "文本",
+            tasks: "待办",
+            list: "列表",
+            table: "表格",
+          })[kind] || kind;
+        renderBlock = (block) => {
+          const wrap = node(
+            "section",
+            undefined,
+            "block" + (block.kind === "table" ? " table-block" : ""),
+          );
+          wrap.dataset.block = block.id;
+          wrap.dataset.kind = block.kind;
+          if (!["table", "list", "tasks"].includes(block.kind))
+            this.tools(block, wrap);
+          if (block.kind === "heading") {
+            const h = node("h" + Math.min(6, block.level));
+            h.append(inline(block.text));
+            wrap.append(h);
+          } else if (block.kind === "text") {
+            const p = node("div", undefined, "prose");
+            p.append(inline(block.raw.trimEnd()));
+            wrap.append(p);
+          } else if (block.kind === "tasks" || block.kind === "list") {
+            this.renderManagedList(block, wrap);
+          } else if (block.kind === "table") this.renderTable(block, wrap);
+          else if (block.kind === "divider")
+            wrap.append(node("div", undefined, "divider"));
+          else if (block.kind === "code") {
+            const box = node("div", undefined, "readonly"),
+              head = node("div", undefined, "readonly-head");
+            head.append(
+              node("span", block.language || "CODE"),
+              node("span", "只读"),
+            );
+            box.append(head, node("pre", block.code));
+            wrap.append(box);
+          } else {
+            const box = node("div", undefined, "readonly");
+            if (["comment", "frontmatter"].includes(block.kind)) {
+              const details = node("details");
+              details.append(
+                node(
+                  "summary",
+                  (block.kind === "frontmatter" ? "文档属性" : "注释") +
+                    " · 只读",
+                ),
+                node("pre", block.raw),
+              );
+              box.append(details);
+            } else {
+              const head = node("div", undefined, "readonly-head");
+              head.append(
+                node("span", block.reason || "原始内容"),
+                node("span", "只读"),
+              );
+              box.append(head, node("pre", block.raw));
+            }
+            wrap.append(box);
+          }
+          return wrap;
+        };
+        renderManagedList = (block, wrap) => {
+          const key = this.payload.name + "|" + (block.resource_id || block.id);
+          if (!this.listViews.has(key))
+            this.listViews.set(key, { mode: "list", q: "", filter: "" });
+          const v = this.listViews.get(key),
+            head = node("div", undefined, "managed-head"),
+            views = node("div", undefined, "views"),
+            body = node("div"),
+            controls = node("div", undefined, "managed-controls");
+          const title = node(
+            "span",
+            (block.kind === "tasks" ? "待办列表" : "列表") +
+              " · " +
+              block.items.length +
+              " 项",
+            "table-name",
+          );
+          const draw = () => {
+            for (const b of views.children)
+              b.setAttribute("aria-pressed", String(b.dataset.mode === v.mode));
+            this.drawManagedList(block, body, v);
+          };
+          for (const [mode, label] of [
+            ["list", "列表"],
+            ["table", "明细"],
+            ["cards", "备忘卡片"],
+          ]) {
+            const b = button(label, () => {
+              v.mode = mode;
+              draw();
+            });
+            b.dataset.mode = mode;
+            b.setAttribute("aria-label", block.id + "切换" + label + "视图");
+            views.append(b);
+          }
+          head.append(title, views);
+          const search = node("input");
+          search.type = "search";
+          search.placeholder = "搜索条目与正文…";
+          search.value = v.q;
+          search.setAttribute("aria-label", "搜索列表 " + block.id);
+          search.oninput = () => {
+            v.q = search.value;
+            draw();
+          };
+          const filter = node("select");
+          filter.setAttribute("aria-label", "列表筛选 " + block.id);
+          for (const [value, label] of [
+            ["", "全部条目"],
+            ["open", "未完成待办"],
+            ["done", "已完成待办"],
+            ["memo", "有正文的备忘"],
+          ])
+            filter.append(this.option(label, value));
+          filter.value = v.filter;
+          filter.onchange = () => {
+            v.filter = filter.value;
+            draw();
+          };
+          const add = button("＋ 新增条目", () => this.editListItem(block));
+          add.dataset.write = "";
+          add.setAttribute("aria-label", "新增条目 " + block.id);
+          const address = button("地址 / API", () =>
+            this.resourceAddress(block),
+          );
+          address.dataset.write = "";
+          address.setAttribute("aria-label", "区块地址 " + block.id);
+          controls.append(
+            search,
+            filter,
+            add,
+            address,
+            this.aiPromptButton(block),
+          );
+          wrap.append(head, controls, body);
+          draw();
+        };
+        drawManagedList = (block, body, v) => {
+          const rows = block.items
+            .map((item, index) => ({ item, index }))
+            .filter(
+              ({ item }) =>
+                (!v.q ||
+                  (item.text + " " + (item.body || ""))
+                    .toLowerCase()
+                    .includes(v.q.toLowerCase())) &&
+                (!v.filter ||
+                  (v.filter === "open"
+                    ? item.done === false
+                    : v.filter === "done"
+                      ? item.done === true
+                      : !!item.body)),
+            );
+          body.replaceChildren();
+          if (!rows.length) {
+            body.append(
+              node(
+                "div",
+                block.items.length
+                  ? "没有匹配条目，清除搜索或筛选后重试。"
+                  : "这里还没有条目。新增一个待办或写下一条备忘录。",
+                "empty",
+              ),
+            );
+            return;
+          }
+          let target = body;
+          if (v.mode === "cards") {
+            target = node("div", undefined, "record-grid");
+            body.append(target);
+          }
+          let tbody;
+          if (v.mode === "table") {
+            const scroll = node("div", undefined, "table-scroller"),
+              table = node("table"),
+              thead = node("thead"),
+              tr = node("tr");
+            for (const label of ["标题", "正文", "状态", "操作"])
+              tr.append(node("th", label));
+            thead.append(tr);
+            tbody = node("tbody");
+            table.append(thead, tbody);
+            scroll.append(table);
+            body.append(scroll);
+          }
+          for (const { item, index } of rows) {
+            const edit = button(
+              item.text,
+              () => this.editListItem(block, index),
+              "managed-title",
+            );
+            edit.dataset.write = "";
+            edit.setAttribute(
+              "aria-label",
+              "编辑条目 " + block.id + " " + (index + 1),
+            );
+            const remove = button(
+              "删除",
+              () => this.deleteListItem(block, index),
+              "quiet danger",
+            );
+            remove.dataset.write = "";
+            remove.setAttribute(
+              "aria-label",
+              "删除条目 " + block.id + " " + (index + 1),
+            );
+            const check = node("input");
+            check.type = "checkbox";
+            check.checked = !!item.done;
+            check.dataset.write = "";
+            check.setAttribute("aria-label", item.text);
+            check.onchange = () =>
+              this.mutate(
+                {
+                  action: "toggle",
+                  block: block.id,
+                  index,
+                  done: check.checked,
+                },
+                "已更新待办",
+              );
+            if (v.mode === "table") {
+              const tr = node("tr"),
+                a = node("td"),
+                b = node("td", item.body || "—"),
+                c = node("td"),
+                d = node("td");
+              a.append(edit);
+              if (item.done !== null) c.append(check);
+              else c.textContent = item.body ? "备忘" : "普通条目";
+              d.append(remove);
+              tr.append(a, b, c, d);
+              tbody.append(tr);
+            } else {
+              const row = node(
+                  "article",
+                  undefined,
+                  v.mode === "cards" ? "record" : "managed-row",
+                ),
+                main = node("div", undefined, "managed-main");
+              if (item.done !== null) row.append(check);
+              main.append(edit);
+              if (item.done === true)
+                edit.style.textDecoration = "line-through";
+              if (item.body) {
+                const p = node("div", undefined, "managed-body");
+                p.append(inline(item.body));
+                main.append(p);
+              }
+              const actions = node("div", undefined, "managed-actions");
+              const change = button(
+                "编辑",
+                () => this.editListItem(block, index),
+                "quiet",
+              );
+              change.dataset.write = "";
+              actions.append(change, remove);
+              row.append(main, actions);
+              target.append(row);
+            }
+          }
+          const tasks = block.items.filter((i) => i.done !== null);
+          body.append(
+            node(
+              "div",
+              "显示 " +
+                rows.length +
+                " / " +
+                block.items.length +
+                " 项" +
+                (tasks.length
+                  ? " · " +
+                    tasks.filter((i) => i.done).length +
+                    "/" +
+                    tasks.length +
+                    " 待办完成"
+                  : ""),
+              "table-summary",
+            ),
+          );
+          this.controls();
+        };
+        editListItem = (block, index = null) => {
+          const item =
+            index === null
+              ? {
+                  text: "",
+                  body: "",
+                  done: block.kind === "tasks" ? false : null,
+                }
+              : block.items[index];
+          this.openModal(index === null ? "新增条目" : "编辑条目", () => ({
+            action: index === null ? "item_add" : "item_set",
+            block: block.id,
+            ...(index === null ? {} : { index }),
+            title: $("itemTitle").value,
+            body: $("itemBody").value,
+            done:
+              $("itemState").value === "note"
+                ? null
+                : $("itemState").value === "done",
+          }));
+          const title = this.field("标题", "itemTitle", item.text);
+          title.input.required = true;
+          title.input.maxLength = 300;
+          const content = this.field(
+            "正文（可作为备忘录）",
+            "itemBody",
+            item.body || "",
+            "textarea",
+          );
+          content.input.rows = 7;
+          content.input.maxLength = 20000;
+          const state = this.field("条目类型与状态", "itemState", "", "select");
+          state.input.append(
+            this.option("普通条目 / 备忘录", "note"),
+            this.option("未完成待办", "open"),
+            this.option("已完成待办", "done"),
+          );
+          state.input.value =
+            item.done === null ? "note" : item.done ? "done" : "open";
+          $("modalBody").append(
+            title.wrapper,
+            state.wrapper,
+            content.wrapper,
+            node(
+              "p",
+              "条目会结构化保存到 Markdown 列表。正文支持多行段落，暂不支持嵌套列表。",
+              "form-hint",
+            ),
+          );
+          this.readyForm();
+        };
+        deleteListItem = async (block, index) => {
+          if (
+            !(await this.confirm(
+              "删除这条条目？",
+              "删除后可立即撤销；其他条目保持原样。",
+              "删除条目",
+            ))
+          )
+            return;
+          await this.mutate(
+            { action: "item_delete", block: block.id, index },
+            "条目已删除",
+            { action: "edit", block: block.id, content: block.raw },
+          );
+        };
+        resolveResource = async (block) => {
+          if (this.resource) return this.payload.resource;
+          if (block.resource_id)
+            return {
+              id: block.resource_id,
+              page_url: "/?resource=" + block.resource_id,
+              api_url: "/api/resources/" + block.resource_id,
+            };
+          const p = await this.request("/api/resources", {
+            file: this.payload.name,
+            revision: this.payload.revision,
+            block: block.id,
+          });
+          this.accept(p);
+          return p.resources[0];
+        };
+        aiPromptButton = (block) => {
+          const b = button("AI 修改提示词", () => this.previewAIPrompt(block));
+          b.dataset.write = "";
+          b.setAttribute("aria-label", "预览 AI 修改提示词 " + block.id);
+          return b;
+        };
+        previewAIPrompt = async (block) => {
+          if (this.busy) return;
+          try {
+            this.busy = true;
+            this.controls();
+            this.setState("正在准备…");
+            const resource = await this.resolveResource(block);
+            const data = await this.get(resource.api_url + "/prompt");
+            if ((data.kind === "table") !== (block.kind === "table"))
+              throw Error("资源类型已变化，请重新读取后再复制");
+            const label =
+              data.kind === "table"
+                ? "表格"
+                : data.kind === "tasks"
+                  ? "待办列表"
+                  : "列表";
+            this.openModal(label + " · AI 修改提示词", null);
+            const preview = this.field(
+              "提示词预览",
+              "aiPromptPreview",
+              data.prompt,
+              "textarea",
+            );
+            preview.input.readOnly = true;
+            preview.input.rows = 15;
+            $("modalBody").append(
+              node(
+                "p",
+                "确认提示词后点击一键复制，再附上你的具体修改需求交给本机 AI。",
+                "form-hint",
+              ),
+              preview.wrapper,
+            );
+            $("copyPrompt").hidden = false;
+            $("copyPrompt").onclick = () =>
+              this.copyAIPrompt(preview.input, label);
+            preview.input.focus();
+            preview.input.setSelectionRange(0, 0);
+            preview.input.scrollTop = 0;
+            this.setState("已保存");
+          } catch (e) {
+            this.error(e.message);
+          } finally {
+            this.busy = false;
+            this.controls();
+          }
+        };
+        copyAIPrompt = async (field, label) => {
+          if (this.busy) return;
+          this.busy = true;
+          this.controls();
+          $("modalError").textContent = "";
+          try {
+            try {
+              await navigator.clipboard.writeText(field.value);
+            } catch (clipboardError) {
+              field.focus();
+              field.select();
+              if (!document.execCommand("copy")) throw clipboardError;
+            }
+            $("copyPrompt").textContent = "已复制，可再次复制";
+            this.toast("已复制" + label + "修改提示词");
+          } catch (e) {
+            field.focus();
+            field.select();
+            $("modalError").textContent =
+              "浏览器未允许自动复制。内容已选中，请按 ⌘C / Ctrl+C 复制。";
+          } finally {
+            this.busy = false;
+            this.controls();
+          }
+        };
+        resourceAddress = async (block) => {
+          try {
+            this.busy = true;
+            this.controls();
+            const r = await this.resolveResource(block);
+            const p = this.payload;
+            this.openModal("区块地址与 Agent API", null);
+            const page = new URL(r.page_url, location.origin).href,
+              api = new URL(r.api_url, location.origin).href;
+            const link = node("a", page, "resource-link");
+            link.href = page;
+            link.target = "_blank";
+            link.rel = "noopener";
+            $("modalBody").append(
+              node("p", "本机独立页面（可管理当前区块）", "form-hint"),
+              link,
+              node("p", "Agent 资源 API（GET 读取，POST 修改）", "form-hint"),
+              node("code", api, "resource-link"),
+              node(
+                "pre",
+                JSON.stringify(
+                  {
+                    action: block.kind === "table" ? "row_add" : "item_add",
+                    revision: p.revision,
+                    ...(block.kind === "table"
+                      ? { values: block.columns.map(() => null) }
+                      : { title: "新条目", body: "可选正文", done: null }),
+                  },
+                  null,
+                  2,
+                ),
+                "diff",
+              ),
+              node(
+                "p",
+                "首次获取地址会在 Markdown 中保存稳定 ID 标记；前方增删其他内容不改变地址。修改需提交最新 revision；来源文件请保留该标记。",
+                "form-hint",
+              ),
+            );
+            this.setState("已保存");
+          } catch (e) {
+            this.error(e.message);
+          } finally {
+            this.busy = false;
+            this.controls();
+          }
+        };
+        tableView = (block) => {
+          const key = this.payload.name + "|" + block.name;
+          if (!this.views.has(key))
+            this.views.set(key, {
+              mode: "grid",
+              search: "",
+              sort: "",
+              group: "",
+            });
+          const v = this.views.get(key);
+          if (v.sort && Number(v.sort.replace("-", "")) >= block.columns.length)
+            v.sort = "";
+          if (v.group && Number(v.group) >= block.columns.length) v.group = "";
+          return v;
+        };
+        renderTable = (block, wrap) => {
+          const v = this.tableView(block),
+            head = node("div", undefined, "table-head"),
+            name = node("div", undefined, "table-name");
+          name.append(
+            icon("table"),
+            node(
+              "span",
+              block.rows.length +
+                " 条记录 · " +
+                block.columns.length +
+                " 个字段",
+            ),
+          );
+          const views = node("div", undefined, "views");
+          const body = node("div");
+          const buttons = [];
+          const draw = () => {
+            buttons.forEach(([mode, b]) =>
+              b.setAttribute("aria-pressed", String(v.mode === mode)),
+            );
+            this.drawTable(block, body, v);
+          };
+          for (const [mode, label] of [
+            ["grid", "表格"],
+            ["board", "看板"],
+            ["cards", "卡片"],
+          ]) {
+            const b = button(label, () => {
+              v.mode = mode;
+              draw();
+            });
+            b.setAttribute("aria-label", block.name + "切换" + label + "视图");
+            buttons.push([mode, b]);
+            views.append(b);
+          }
+          head.append(name, views);
+          const controls = node("div", undefined, "table-controls");
+          const search = node("input");
+          search.type = "search";
+          search.placeholder = "搜索这张表…";
+          search.value = v.search;
+          search.setAttribute("aria-label", "搜索表格 " + block.name);
+          search.oninput = () => {
+            v.search = search.value;
+            draw();
+          };
+          const sort = node("select");
+          sort.setAttribute("aria-label", "表格排序 " + block.name);
+          sort.append(this.option("文档顺序", ""));
+          block.columns.forEach((c, i) => {
+            sort.append(
+              this.option(c.name + " ↑", String(i)),
+              this.option(c.name + " ↓", "-" + i),
+            );
+          });
+          sort.value = v.sort;
+          sort.onchange = () => {
+            v.sort = sort.value;
+            draw();
+          };
+          const group = node("select");
+          group.setAttribute("aria-label", "表格分组 " + block.name);
+          group.append(this.option("不分组", ""));
+          block.columns.forEach((c, i) =>
+            group.append(this.option("按 " + c.name, String(i))),
+          );
+          group.value = v.group;
+          group.onchange = () => {
+            v.group = group.value;
+            draw();
+          };
+          const add = button("＋ 记录", () => this.editRow(block));
+          add.dataset.write = "";
+          add.setAttribute("aria-label", "新增记录 " + block.name);
+          const column = button("＋ 字段", () => this.addColumn(block));
+          column.dataset.write = "";
+          column.setAttribute("aria-label", "新增字段 " + block.name);
+          const raw = button("编辑原表", () => this.editBlock(block), "quiet");
+          raw.dataset.write = "";
+          raw.setAttribute("aria-label", "编辑表格 " + block.id);
+          controls.append(search, sort, group, add, column, raw);
+          const address = button("地址 / API", () =>
+            this.resourceAddress(block),
+          );
+          address.dataset.write = "";
+          address.setAttribute("aria-label", "区块地址 " + block.id);
+          controls.append(address, this.aiPromptButton(block));
+          wrap.append(head, controls, body);
+          draw();
+        };
+        option = (label, value) => {
+          const o = node("option", label);
+          o.value = value;
+          return o;
+        };
+        filteredRows = (block, v) => {
+          let rows = block.rows
+            .map((values, index) => ({ values, index }))
+            .filter(
+              (r) =>
+                !v.search ||
+                r.values
+                  .map(display)
+                  .join(" ")
+                  .toLowerCase()
+                  .includes(v.search.toLowerCase()),
+            );
+          if (v.sort !== "") {
+            const desc = v.sort.startsWith("-"),
+              column = Number(v.sort.replace("-", ""));
+            rows.sort((a, b) => {
+              const x = a.values[column],
+                y = b.values[column];
+              const result =
+                typeof x === "number" && typeof y === "number"
+                  ? x - y
+                  : display(x).localeCompare(display(y), "zh-CN", {
+                      numeric: true,
+                    });
+              return (desc ? -1 : 1) * result;
+            });
+          }
+          return rows;
+        };
+        drawTable = (block, body, v) => {
+          const rows = this.filteredRows(block, v);
+          body.replaceChildren();
+          if (!rows.length) {
+            body.append(
+              node(
+                "div",
+                v.search
+                  ? "没有匹配的记录，清空搜索可显示全部。"
+                  : "表格还没有记录，点击“＋ 记录”开始。",
+                "empty",
+              ),
+            );
+            return;
+          }
+          const groupColumn =
+            v.group !== ""
+              ? Number(v.group)
+              : v.mode === "board"
+                ? Math.min(1, block.columns.length - 1)
+                : null;
+          const groups = new Map();
+          for (const row of rows) {
+            const key =
+              groupColumn === null ? "" : display(row.values[groupColumn]);
+            if (!groups.has(key)) groups.set(key, []);
+            groups.get(key).push(row);
+          }
+          if (v.mode === "board") {
+            const board = node("div", undefined, "kanban");
+            for (const [key, items] of groups) {
+              const lane = node("div", undefined, "lane");
+              lane.append(
+                node("h5", key + " · " + items.length),
+                ...items.map((r) => this.recordCard(block, r)),
+              );
+              board.append(lane);
+            }
+            body.append(board);
+          } else
+            for (const [key, items] of groups) {
+              if (groupColumn !== null)
+                body.append(
+                  node("div", key + " · " + items.length, "group-title"),
+                );
+              if (v.mode === "cards") {
+                const grid = node("div", undefined, "record-grid");
+                grid.append(...items.map((r) => this.recordCard(block, r)));
+                body.append(grid);
+              } else body.append(this.recordTable(block, items));
+            }
+          const summary = node("div", undefined, "table-summary");
+          summary.append(
+            node(
+              "span",
+              "显示 " + rows.length + " / " + block.rows.length + " 条",
+            ),
+          );
+          block.columns.forEach((c, i) => {
+            if (["INTEGER", "REAL"].includes(c.type))
+              summary.append(
+                node(
+                  "span",
+                  c.name +
+                    " 合计 " +
+                    Number(
+                      rows
+                        .reduce((sum, r) => sum + Number(r.values[i] || 0), 0)
+                        .toFixed(6),
+                    ),
+                ),
+              );
+          });
+          body.append(summary);
+          this.controls();
+        };
+        recordCard = (block, row) => {
+          const card = node("article", undefined, "record");
+          card.append(node("h4", display(row.values[0])));
+          block.columns
+            .slice(1)
+            .forEach((c, i) =>
+              card.append(
+                node("p", c.name + " · " + display(row.values[i + 1])),
+              ),
+            );
+          const edit = button("编辑记录", () => this.editRow(block, row.index));
+          edit.dataset.write = "";
+          edit.setAttribute(
+            "aria-label",
+            "编辑记录 " + block.name + " " + (row.index + 1),
+          );
+          card.append(edit);
+          return card;
+        };
+        recordTable = (block, rows) => {
+          const scroller = node("div", undefined, "table-scroller"),
+            table = node("table"),
+            head = node("thead"),
+            tr = node("tr");
+          for (const c of block.columns) tr.append(node("th", c.name));
+          tr.append(node("th", ""));
+          head.append(tr);
+          const tbody = node("tbody");
+          for (const row of rows) {
+            const tr = node("tr");
+            row.values.forEach((value, i) => {
+              const td = node("td");
+              if (i === 0) {
+                const b = button(
+                  display(value),
+                  () => this.editRow(block, row.index),
+                  "quiet",
+                );
+                b.dataset.write = "";
+                b.setAttribute(
+                  "aria-label",
+                  "编辑记录 " + block.name + " " + (row.index + 1),
+                );
+                td.append(b);
+              } else if (
+                typeof value === "boolean" ||
+                (block.columns[i].type === "TEXT" &&
+                  new Set(block.rows.map((r) => r[i])).size <= 5 &&
+                  value !== null)
+              ) {
+                const pill = node("span", display(value), "pill");
+                pill.dataset.tone = String(
+                  [...new Set(block.rows.map((r) => r[i]))].indexOf(value) % 3,
+                );
+                td.append(pill);
+              } else td.textContent = display(value);
+              tr.append(td);
+            });
+            const actions = node("td"),
+              remove = button(
+                "删除",
+                () => this.deleteRow(block, row.index),
+                "quiet danger",
+              );
+            remove.dataset.write = "";
+            remove.setAttribute(
+              "aria-label",
+              "删除记录 " + block.name + " " + (row.index + 1),
+            );
+            actions.append(remove);
+            tr.append(actions);
+            tbody.append(tr);
+          }
+          table.append(head, tbody);
+          scroller.append(table);
+          return scroller;
+        };
+        openModal = (title, builder, wide = false) => {
+          this.opener = document.activeElement;
+          this.formBuilder = builder;
+          this.formRevision = this.payload?.revision;
+          this.formFile = this.payload?.name;
+          this.initialForm = "";
+          $("modalTitle").textContent = title;
+          $("modalBody").replaceChildren();
+          $("copyPrompt").hidden = true;
+          $("copyPrompt").textContent = "一键复制";
+          $("copyPrompt").onclick = null;
+          $("modalError").textContent = "";
+          $("diff").hidden = true;
+          $("modal").classList.toggle("wide", wide);
+          $("preview").hidden = !builder;
+          $("save").hidden = !builder;
+          $("save").textContent = "保存修改";
+          $("modal").showModal();
+          this.controls();
+        };
+        fingerprint = () =>
+          JSON.stringify(
+            [...$("modalBody").querySelectorAll("input,textarea,select")].map(
+              (e) => (e.type === "checkbox" ? e.checked : e.value),
+            ),
+          );
+        readyForm = () => {
+          this.initialForm = this.fingerprint();
+          const first = $("modalBody").querySelector("textarea,input,select");
+          first?.focus();
+        };
+        dirty = () =>
+          !!this.formBuilder && this.initialForm !== this.fingerprint();
+        requestClose = async () => {
+          if (this.busy) return;
+          if (
+            this.dirty() &&
+            !(await this.confirm(
+              "放弃未保存的修改？",
+              "内容仍留在当前编辑器中。放弃后将恢复文档里已保存的版本。",
+              "放弃修改",
+            ))
+          )
+            return;
+          $("modal").close();
+        };
+        confirm = (title, text, action = "确认") =>
+          new Promise((resolve) => {
+            $("confirmTitle").textContent = title;
+            $("confirmText").textContent = text;
+            $("confirmYes").textContent = action;
+            let answered = false;
+            const finish = (value) => {
+              if (answered) return;
+              answered = true;
+              $("confirm").close();
+              resolve(value);
+            };
+            $("confirmNo").onclick = () => finish(false);
+            $("confirmYes").onclick = () => finish(true);
+            $("confirm").oncancel = (e) => {
+              e.preventDefault();
+              finish(false);
+            };
+            $("confirm").showModal();
+            $("confirmNo").focus();
+          });
+        field = (label, id, value, tag = "input", type = "text") => {
+          const wrapper = node("label", label, "form-field"),
+            input = node(tag);
+          input.id = id;
+          if (tag === "input") input.type = type;
+          input.value = value ?? "";
+          input.setAttribute("aria-label", label);
+          wrapper.append(input);
+          return { wrapper, input };
+        };
+        editBlock = (block) => {
+          this.openModal("编辑" + this.kindName(block.kind), () => ({
+            action: "edit",
+            block: block.id,
+            content: $("blockContent").value,
+          }));
+          const { wrapper, input } = this.field(
+            "Markdown 内容",
+            "blockContent",
+            block.raw.replace(/[\r\n]+$/, ""),
+            "textarea",
+          );
+          input.className = "editor";
+          $("modalBody").append(
+            node(
+              "p",
+              "只更新当前区块。可使用 Markdown 语法，保存后会重新识别块类型。",
+              "form-hint",
+            ),
+            wrapper,
+          );
+          this.readyForm();
+        };
+        editRow = (block, index = null) => {
+          this.openModal(index === null ? "新增记录" : "编辑记录", () => ({
+            action: index === null ? "row_add" : "row_set",
+            block: block.id,
+            ...(index === null ? {} : { index }),
+            values: block.columns.map((_, i) => $("cell" + i).value),
+          }));
+          const grid = node("div", undefined, "form-grid");
+          block.columns.forEach((c, i) => {
+            let value = index === null ? "" : block.rows[index][i];
+            if (index === null && c.name === block.pk && c.type === "INTEGER")
+              value =
+                Math.max(0, ...block.rows.map((r) => Number(r[i]) || 0)) + 1;
+            const isBool = c.type === "BOOLEAN";
+            const { wrapper, input } = this.field(
+              c.name,
+              "cell" + i,
+              isBool ? (value === null ? "" : String(value)) : value,
+              isBool ? "select" : c.type === "TEXT" ? "textarea" : "input",
+              c.type === "TEXT" ? "text" : "number",
+            );
+            if (isBool) {
+              input.append(
+                this.option("未填写", ""),
+                this.option("是", "true"),
+                this.option("否", "false"),
+              );
+              input.value = value === null || value === "" ? "" : String(value);
+            } else if (input.type === "number")
+              input.step = c.type === "INTEGER" ? "1" : "any";
+            if (c.name === block.pk) input.required = true;
+            grid.append(wrapper);
+          });
+          $("modalBody").append(
+            grid,
+            node(
+              "p",
+              "空值会保存为 Markdown 空单元格。类型依现有数据与文档声明校验。",
+              "form-hint",
+            ),
+          );
+          this.readyForm();
+        };
+        addColumn = (block) => {
+          this.openModal("新增字段", () => ({
+            action: "column_add",
+            block: block.id,
+            name: $("columnName").value.trim(),
+          }));
+          const f = this.field("字段名称", "columnName", "");
+          f.input.maxLength = 80;
+          $("modalBody").append(
+            f.wrapper,
+            node(
+              "p",
+              "新字段会添加为原 Markdown 表格的一列。填写数据后，引擎会自动识别数值、布尔或文本。",
+              "form-hint",
+            ),
+          );
+          this.readyForm();
+        };
+        newDocument = (
+          name = "新文档.md",
+          source = "# 新文档\n\n在这里写下第一段内容。\n",
+        ) => {
+          this.openModal("新建 Markdown 文档", () => ({
+            action: "create",
+            file: $("newName").value.trim(),
+            source:
+              $("newSource").value === source.replace(/\r\n?/g, "\n")
+                ? source
+                : $("newSource").value,
+          }));
+          const a = this.field("文件名称", "newName", name),
+            b = this.field("初始 Markdown", "newSource", source, "textarea");
+          b.input.className = "editor";
+          $("modalBody").append(a.wrapper, b.wrapper);
+          $("preview").hidden = true;
+          $("save").textContent = "创建文档";
+          this.connected = true;
+          this.readyForm();
+          this.controls();
+        };
+        importFile = async () => {
+          const file = $("fileInput").files[0];
+          if (!file) return;
+          try {
+            if (file.size > 1024 * 1024) throw Error("文档最大1MB");
+            const source = new TextDecoder("utf-8", {
+              fatal: true,
+              ignoreBOM: true,
+            }).decode(await file.arrayBuffer());
+            this.newDocument(
+              file.name.endsWith(".md") ? file.name : file.name + ".md",
+              source,
+            );
+          } catch (e) {
+            this.error("导入失败：" + e.message);
+          } finally {
+            $("fileInput").value = "";
+          }
+        };
+        submit = async (save) => {
+          if (this.busy || !this.formBuilder) return;
+          try {
+            for (const input of $("modalBody").querySelectorAll(
+              "input,textarea,select",
+            ))
+              if (!input.reportValidity()) return;
+            const action = this.formBuilder();
+            const body =
+              action.action === "create"
+                ? action
+                : {
+                    ...action,
+                    file: this.formFile,
+                    revision: this.formRevision,
+                  };
+            this.busy = true;
+            this.setState(save ? "正在保存…" : "正在预览…");
+            this.controls();
+            const p = await this.request(
+              save ? "/api/save" : "/api/preview",
+              body,
+            );
+            if (save) {
+              this.connected = true;
+              this.lastDiff = p.diff || "";
+              this.accept(p);
+              this.initialForm = this.fingerprint();
+              $("modal").close();
+              $("error").textContent = "";
+              this.setState("已保存");
+              this.toast(
+                action.action === "create" ? "文档已创建" : "修改已保存",
+              );
+              const url = new URL(location.href);
+              if (!this.resource) url.searchParams.set("doc", p.name);
+              history.replaceState(null, "", url);
+            } else {
+              $("diff").hidden = false;
+              $("diff").textContent = p.diff || "没有变化";
+              this.setState("预览未写入");
+            }
+          } catch (e) {
+            $("modalError").textContent = e.message;
+            this.setState("未能保存", true);
+          } finally {
+            this.busy = false;
+            this.controls();
+          }
+        };
+        mutate = async (action, message, undo = null) => {
+          if (this.busy || !this.payload) return false;
+          const file = this.payload.name,
+            revision = this.payload.revision;
+          this.busy = true;
+          this.setState("正在保存…");
+          this.controls();
+          try {
+            const p = await this.request("/api/save", {
+              ...action,
+              file,
+              revision,
+            });
+            this.lastDiff = p.diff;
+            this.accept(p);
+            this.setState("已保存");
+            $("error").textContent = "";
+            this.toast(
+              message,
+              undo ? { ...undo, file, revision: p.revision } : null,
+            );
+            return true;
+          } catch (e) {
+            this.error(e.message);
+            this.renderDocument();
+            return false;
+          } finally {
+            this.busy = false;
+            this.controls();
+          }
+        };
+        append = async (kind) => {
+          const ok = await this.mutate(
+            { action: "append", kind },
+            "已添加" + this.kindName(kind) + "块",
+          );
+          if (ok) {
+            const blocks = this.payload.document.blocks.filter(
+              (b) => b.editable,
+            );
+            const last = blocks.at(-1);
+            document
+              .querySelector('[data-block="' + last.id + '"]')
+              ?.scrollIntoView({
+                block: "center",
+                behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+                  ? "instant"
+                  : "smooth",
+              });
+            if (["list", "tasks"].includes(kind)) this.editListItem(last);
+            else if (kind !== "table") this.editBlock(last);
+          }
+        };
+        deleteRow = async (block, index) => {
+          if (
+            !(await this.confirm(
+              "删除这条记录？",
+              "只会修改当前表格。删除后可以通过底部提示立即撤销。",
+              "删除记录",
+            ))
+          )
+            return;
+          await this.mutate(
+            { action: "row_delete", block: block.id, index },
+            "记录已删除",
+            { action: "edit", block: block.id, content: block.raw },
+          );
+        };
+        clearToast = () => {
+          clearTimeout(this.toastTimer);
+          $("toast").hidden = true;
+          this.undoAction = null;
+        };
+        toast = (message, undo = null) => {
+          this.clearToast();
+          this.undoAction = undo;
+          $("toastText").textContent = message;
+          $("undo").hidden = !undo;
+          $("toast").hidden = false;
+          if (!undo) this.toastTimer = setTimeout(this.clearToast, 4000);
+        };
+        undo = async () => {
+          if (!this.undoAction || this.busy) return;
+          this.busy = true;
+          this.controls();
+          try {
+            const p = await this.request("/api/save", this.undoAction);
+            this.lastDiff = p.diff;
+            this.accept(p);
+            this.setState("已保存");
+            this.toast("已恢复删除前的表格");
+          } catch (e) {
+            this.error(e.message);
+          } finally {
+            this.busy = false;
+            this.controls();
+          }
+        };
+        showSource = () => {
+          if (!this.payload) return;
+          this.openModal("Markdown 原文与最近差异", null, true);
+          $("modalBody").append(
+            node("p", this.payload.name, "form-hint"),
+            node("pre", this.payload.source, "source"),
+          );
+          if (this.lastDiff)
+            $("modalBody").append(
+              node("h3", "最近一次写入"),
+              node("pre", this.lastDiff, "diff"),
+            );
+        };
+        download = () => {
+          if (!this.payload) return;
+          const a = node("a");
+          a.href = "/api/export?name=" + encodeURIComponent(this.payload.name);
+          a.download = this.payload.name;
+          document.body.append(a);
+          a.click();
+          a.remove();
+          this.toast("已请求导出 Markdown");
+        };
+      }
+      new WorkspaceApp();
+    </script>
+  </body>
+</html>

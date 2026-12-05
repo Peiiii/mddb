@@ -1,0 +1,41 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mddb-agent"
+dynamic = ["version"]
+description = "Query and edit Markdown in place with SQL, structured blocks, and optimistic writes."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "Peiiii"}]
+keywords = ["markdown", "database", "cli", "agents", "sql"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Operating System :: POSIX :: Linux",
+  "Operating System :: MacOS",
+  "Programming Language :: Python :: 3",
+  "Topic :: Database",
+  "Topic :: Text Processing :: Markup :: Markdown",
+]
+
+[project.urls]
+Homepage = "https://github.com/Peiiii/mddb"
+Issues = "https://github.com/Peiiii/mddb/issues"
+
+[project.scripts]
+mddb = "mddb.cli:main"
+
+[tool.hatch.version]
+path = "mddb/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["mddb"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"skills/mddb" = "mddb/bundled_skill"
+
+[tool.hatch.build.targets.sdist]
+include = ["mddb", "skills/mddb", "tests", "examples", "bin", "scripts", "docs", "README.md", "README.zh-CN.md", "LICENSE", "pyproject.toml", "package.json"]

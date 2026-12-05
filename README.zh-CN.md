@@ -1,0 +1,43 @@
+# MDDB
+
+**一份人可以直接编辑、Agent 可以结构化读写的 Markdown 数据库。**
+
+Markdown 是唯一持久来源。表格在每次操作时投影到内存 SQLite，修改局部写回源文件；标题、正文、元数据、对象和清单可以共存。配套本机工作空间、资源 API 和 Agent Skill。
+
+[English](README.md) · [CLI 与格式](docs/cli.md) · [资源 API](docs/resource-api.md) · [Skill](skills/mddb/SKILL.md)
+
+## 安装 Alpha
+
+需要 macOS/Linux、Python 3.10+。npm 入口另需 Node.js 18+；npm 不会替你安装 Python。Windows 可使用 WSL，首版不支持原生 Windows。
+
+```sh
+npm install -g git+https://github.com/Peiiii/mddb.git
+# 或 Python 独立应用安装：
+pipx install 'git+https://github.com/Peiiii/mddb.git'
+
+mddb --version
+mddb init notebook.md
+mddb query notebook.md 'SELECT * FROM tasks' --format json
+mddb exec notebook.md "UPDATE tasks SET status='DONE' WHERE id=1" --dry-run
+mddb exec notebook.md "UPDATE tasks SET status='DONE' WHERE id=1"
+mddb query notebook.md 'SELECT status FROM tasks WHERE id=1' --format json
+```
+
+版本化 wheel 和 npm 压缩包见 [GitHub Releases](https://github.com/Peiiii/mddb/releases)。npm 包名为 `@peiiii/mddb`，Python 分发名为 `mddb-agent`；注册表发布状态以 Release 记录为准，上述 GitHub 安装不依赖注册表发布。
+
+## 安装 Skill 与打开界面
+
+```sh
+mddb skill install --target .agents/skills
+mddb workspace --directory ./notes --seed --port 8772
+```
+
+Skill 安装到明确指定的项目目录，拒绝覆盖不同内容的已有 Skill。可以对 Agent 说：“使用 MDDB 修改 notebook.md 中任务 1 的状态，先预览，再保存并回查。”
+
+工作空间支持文档导入/新建、文本块、结构化列表/待办、表格、独立资源地址及 API。列表管理条目，表格管理字段和记录；列表的明细或卡片展示不会改变底层类型。“AI 修改提示词”先弹出完整预览，再提供“一键复制”。未知语法只读保留。`--seed` 仅补入缺失样例，已有文档不覆盖。
+
+## 当前边界
+
+面向单文件、小数据量、低并发本机场景。写入有差异预览、哈希/inode 冲突检查、锁与原子替换；不遵守锁的外部编辑器仍可能在最终核验与替换之间竞争。不提供跨文件事务、多人账号、网络共享或完整 CommonMark 富文本编辑。服务仅监听回环，重要文件建议保留 Git 历史。
+
+本项目独立于 npm 上已有的无作用域 `mddb` 包。运行时仅依赖 Python 标准库；示例均为合成数据。验证、贡献方式见 [English README](README.md) 与 [CONTRIBUTING](CONTRIBUTING.md)，许可证为 [MIT](LICENSE)。

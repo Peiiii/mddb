@@ -1,0 +1,53 @@
+{
+  "name": "@peiiii/mddb",
+  "version": "0.1.0-alpha.1",
+  "description": "Query and edit Markdown in place with SQL, structured blocks, and optimistic writes.",
+  "type": "module",
+  "bin": {
+    "mddb": "bin/mddb.js"
+  },
+  "files": [
+    "bin/mddb.js",
+    "mddb/*.py",
+    "mddb/assets/**",
+    "skills/mddb/**",
+    "README.md",
+    "README.zh-CN.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "os": [
+    "darwin",
+    "linux"
+  ],
+  "license": "MIT",
+  "author": "Peiiii",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Peiiii/mddb.git"
+  },
+  "homepage": "https://github.com/Peiiii/mddb#readme",
+  "bugs": {
+    "url": "https://github.com/Peiiii/mddb/issues"
+  },
+  "keywords": [
+    "markdown",
+    "database",
+    "agents",
+    "sql",
+    "cli",
+    "skill"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "tag": "alpha",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "scripts": {
+    "test": "python3 -m unittest discover -s tests -v && node --test tests/npm.test.mjs",
+    "check": "python3 -m compileall -q mddb && node --check bin/mddb.js",
+    "prepack": "python3 scripts/check_release.py"
+  }
+}

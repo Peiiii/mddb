@@ -1,0 +1,29 @@
+"""Fast, dependency-free checks before packing either distribution."""
+import ast
+import json
+from pathlib import Path
+import re
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def main():
+    module = ast.parse((ROOT / 'mddb/__init__.py').read_text())
+    version = next(ast.literal_eval(n.value) for n in module.body if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == '__version__' for t in n.targets))
+    package = json.loads((ROOT / 'package.json').read_text())
+    assert package['version'] == version.replace('a', '-alpha.'), 'Python/npm versions disagree'
+    assert not package.get('dependencies'), 'The launcher must remain npm dependency-free'
+    for relative in ('LICENSE', 'README.md', 'README.zh-CN.md', 'mddb/assets/quickstart.md', 'mddb/assets/workspace/index.html', 'skills/mddb/SKILL.md'):
+        assert (ROOT / relative).is_file(), f'Missing distribution input: {relative}'
+    skill = ROOT / 'skills/mddb/SKILL.md'
+    text = skill.read_text()
+    assert text.startswith('---\nname: mddb\n')
+    for target in re.findall(r'\]\(([^)]+)\)', text):
+        if '://' not in target:
+            assert (skill.parent / target).is_file(), f'Broken skill reference: {target}'
+    assert '[TODO' not in text and 'TODO:' not in text, 'Unfinished skill scaffold'
+    print(f'Release inputs OK: Python {version}, npm {package["version"]}')
+
+
+if __name__ == '__main__':
+    main()

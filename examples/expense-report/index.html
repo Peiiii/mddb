@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><style>
+    :root {
+      font-family:
+        Inter,
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+      color: #1d2929;
+      background: #f3f5f1;
+      font-size: 15px;
+      --muted: #697773;
+      --green: #16634d;
+      --border: #d9e1d9;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+    }
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+    button {
+      cursor: pointer;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 9px 13px;
+      color: inherit;
+    }
+    header button {
+      color: #1d2929;
+    }
+    button:hover {
+      background: #edf4ed;
+    }
+    button:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 3px solid #8bbf96;
+      outline-offset: 2px;
+    }
+    .primary {
+      background: var(--green);
+      color: white;
+    }
+    .primary:hover {
+      background: #124c3c;
+    }
+    header {
+      background: #143d32;
+      color: #f3fff6;
+      padding: 32px max(24px, calc((100vw - 1160px) / 2)) 30px;
+    }
+    .eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      color: #a9ceba;
+      margin: 0 0 18px;
+    }
+    h1 {
+      font-size: 30px;
+      letter-spacing: -0.04em;
+      margin: 0 0 10px;
+    }
+    header p {
+      color: #bcd5c6;
+      margin: 0;
+    }
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 22px;
+    }
+    main {
+      max-width: 1208px;
+      margin: auto;
+      padding: 24px;
+    }
+    .status {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .card,
+    section {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .card {
+      padding: 21px;
+    }
+    .card span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .card strong {
+      font-size: 30px;
+      letter-spacing: -0.04em;
+      display: block;
+      margin: 12px 0 5px;
+    }
+    .card small {
+      color: var(--muted);
+    }
+    .overview {
+      display: grid;
+      grid-template-columns: 1.7fr 1fr;
+      gap: 18px;
+      margin-top: 18px;
+    }
+    section {
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+    h2 {
+      font-size: 17px;
+      margin: 0 0 18px;
+    }
+    h3 {
+      font-size: 14px;
+    }
+    .sectiontop {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .sectiontop h2 {
+      margin: 0;
+    }
+    .legend {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .legend b {
+      color: var(--green);
+    }
+    .chartrow {
+      width: 100%;
+      border: 0;
+      padding: 8px 0;
+      text-align: left;
+      display: grid;
+      grid-template-columns: 85px 1fr 105px;
+      gap: 10px;
+      align-items: center;
+      border-radius: 4px;
+    }
+    .chartrow[aria-pressed="true"] {
+      background: #e4f2e7;
+    }
+    .tracks {
+      display: grid;
+      gap: 5px;
+    }
+    .bar {
+      height: 8px;
+      background: #b9c5bd;
+      border-radius: 2px;
+    }
+    .bar.candidate {
+      background: #267954;
+    }
+    .chartvalue {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .gate {
+      display: flex;
+      gap: 9px;
+      margin: 16px 0;
+      color: var(--muted);
+    }
+    .gate.ok {
+      color: var(--green);
+    }
+    .verdict {
+      padding: 12px;
+      border-radius: 6px;
+      background: #f4f6f1;
+      font-weight: 600;
+    }
+    .filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    input,
+    select,
+    textarea {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px;
+      background: white;
+      max-width: 100%;
+      color: inherit;
+    }
+    input[type="search"] {
+      flex: 1;
+      min-width: 160px;
+    }
+    input[type="checkbox"] {
+      accent-color: var(--green);
+      width: 17px;
+      height: 17px;
+    }
+    .scroll {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th {
+      text-align: left;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 500;
+      background: #f5f7f3;
+    }
+    th,
+    td {
+      padding: 13px 10px;
+      border-bottom: 1px solid #edf0e9;
+    }
+    td.question {
+      min-width: 210px;
+    }
+    td small {
+      display: block;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+    .badge {
+      white-space: nowrap;
+      background: #edf4ed;
+      color: #267653;
+      padding: 4px 7px;
+      border-radius: 4px;
+      font-size: 11px;
+    }
+    .badge.fail {
+      background: #fff0dd;
+      color: #94642e;
+    }
+    .badge.pending {
+      background: #edf0ef;
+      color: #687872;
+    }
+    .bottom {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    .task {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin: 17px 0;
+    }
+    .task input {
+      flex: none;
+    }
+    #error {
+      color: #a33328;
+      white-space: pre-wrap;
+    }
+    dialog {
+      width: min(660px, calc(100% - 28px));
+      max-height: 90vh;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      color: inherit;
+    }
+    dialog::backdrop {
+      background: #142d2380;
+    }
+    dialog label {
+      display: block;
+      margin: 14px 0;
+    }
+    dialog label input {
+      display: block;
+      margin-top: 7px;
+      width: 100%;
+    }
+    textarea {
+      width: 100%;
+      min-height: 120px;
+    }
+    pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+      background: #f2f5f0;
+      padding: 16px;
+      font:
+        12px/1.6 ui-monospace,
+        monospace;
+      max-height: 350px;
+      overflow: auto;
+    }
+    .dialogactions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+    .dialoghead {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .dialoghead h2 {
+      margin: 0;
+    }
+    #prediction {
+      background: #eff5ed;
+      padding: 12px;
+      margin: 16px 0;
+      font-size: 13px;
+    }
+    footer {
+      color: var(--muted);
+      text-align: center;
+      font-size: 12px;
+      padding: 12px 0 30px;
+    }
+    .empty {
+      padding: 30px;
+      text-align: center;
+    }
+    #reviewText {
+      white-space: pre-wrap;
+      line-height: 1.8;
+    }
+    @media (max-width: 700px) {
+      header {
+        padding: 25px 20px;
+      }
+      h1 {
+        font-size: 25px;
+      }
+      main {
+        padding: 16px;
+      }
+      .cards {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .card {
+        padding: 16px;
+      }
+      .card strong {
+        font-size: 25px;
+      }
+      .overview,
+      .bottom {
+        grid-template-columns: 1fr;
+      }
+      section {
+        padding: 17px;
+      }
+      .chartrow {
+        grid-template-columns: 70px 1fr 90px;
+      }
+      .filters > * {
+        min-width: 0;
+      }
+      header .toolbar button {
+        padding: 8px 10px;
+      }
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .lane {
+      background: #e9eee7;
+      border-radius: 9px;
+      padding: 15px;
+    }
+    .ticket {
+      background: white;
+      padding: 16px;
+      margin: 12px 0;
+      border: 1px solid #d9e1d9;
+      border-radius: 7px;
+    }
+    .ticket h3 {
+      line-height: 1.5;
+    }
+    .ticket p {
+      color: #697773;
+      font-size: 12px;
+    }
+    .expensebar {
+      height: 12px;
+      background: #267954;
+      border-radius: 4px;
+      margin: 12px 0 20px;
+    }
+    @media (max-width: 800px) {
+      .board {
+        grid-template-columns: 1fr;
+      }
+      .bottom {
+        grid-template-columns: 1fr;
+      }
+    }</style
+  ><title>费用报告 · MDDB</title>
+  <header>
+    <p class="eyebrow">MDDB / EXPLORATION 03</p>
+    <h1 id="title"></h1>
+    <p id="subtitle"></p>
+    <div class="toolbar">
+      <button id="refresh">重新读取</button
+      ><a href="http://127.0.0.1:8768/" style="color: white; padding: 10px"
+        >案例目录</a
+      >
+    </div>
+  </header>
+  <main>
+    <p id="connection" class="status"></p>
+    <div class="cards" id="metrics"></div>
+    <section style="margin-top: 18px">
+      <h2>投入结构</h2>
+      <div id="breakdown"></div>
+      <p id="summary"></p>
+    </section>
+    <section>
+      <div class="sectiontop">
+        <h2>费用明细</h2>
+        <span id="count"></span>
+      </div>
+      <div class="filters">
+        <input
+          id="search"
+          aria-label="搜索费用"
+          type="search"
+          placeholder="搜索费用"
+        /><select id="category" aria-label="费用类别">
+          <option value="">全部类别</option></select
+        ><select id="status" aria-label="报销状态">
+          <option value="">全部状态</option>
+          <option value="pending">待报销</option>
+          <option value="done">已报销</option></select
+        ><button id="clear">清除筛选</button>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>日期</th>
+              <th>类别</th>
+              <th>项目</th>
+              <th>金额</th>
+              <th>状态</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <p id="empty" hidden>没有匹配费用，请清除筛选。</p>
+    </section>
+    <footer>合成数据 · Markdown 金额与布尔列驱动汇总</footer>
+  </main>
+  <script id="mddb-data" type="application/json"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    function node(tag, text, cls) {
+      const e = document.createElement(tag);
+      if (text !== undefined) e.textContent = text;
+      if (cls) e.className = cls;
+      return e;
+    }
+    class Report {
+      data = null;
+      online = false;
+      constructor() {
+        this.wire();
+        const raw = $("mddb-data").textContent.trim();
+        if (raw) {
+          this.data = JSON.parse(raw);
+          this.render();
+          $("connection").textContent = "离线快照 · 可筛选与浏览";
+          $("refresh").disabled = true;
+        } else this.load();
+      }
+      load = async () => {
+        try {
+          const r = await fetch("/api/data", { cache: "no-store" }),
+            data = await r.json();
+          if (!r.ok) throw Error(data.error);
+          this.data = data;
+          this.render();
+          $("connection").textContent =
+            "在线读取 · " + data.namespace + " · 外部编辑后重新读取即可更新";
+        } catch (e) {
+          $("connection").textContent = "读取失败：" + e.message;
+        }
+      };
+
+      wire = () => {
+        $("refresh").onclick = this.load;
+        $("search").oninput = this.rows;
+        $("category").onchange = this.rows;
+        $("status").onchange = this.rows;
+        $("clear").onclick = () => {
+          $("search").value = "";
+          $("category").value = "";
+          $("status").value = "";
+          this.rows();
+        };
+      };
+      money = (v) =>
+        "¥" +
+        v.toLocaleString("zh-CN", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        });
+      render = () => {
+        const d = this.data,
+          r = d.tables.expenses.rows,
+          total = r.reduce((s, x) => s + x.amount, 0),
+          budget = d.objects.budget.limit;
+        $("title").textContent = d.meta.title;
+        $("subtitle").textContent = d.meta.period + " · " + d.meta.currency;
+        $("summary").textContent = d.sections.summary;
+        $("metrics").replaceChildren(
+          ...[
+            ["总支出", this.money(total)],
+            [
+              "待报销",
+              this.money(
+                r
+                  .filter((x) => !x.reimbursed)
+                  .reduce((s, x) => s + x.amount, 0),
+              ),
+            ],
+            ["预算余额", this.money(budget - total)],
+            ["预算使用", Number(((total / budget) * 100).toFixed(1)) + "%"],
+          ].map(([k, v]) => {
+            const e = node("div", undefined, "card");
+            e.append(node("span", k), node("strong", v));
+            return e;
+          }),
+        );
+        const cats = [...new Set(r.map((x) => x.category))],
+          current = $("category").value;
+        $("category").replaceChildren(node("option", "全部类别"));
+        $("category").firstChild.value = "";
+        $("breakdown").replaceChildren(
+          ...cats.map((c) => {
+            const amount = r
+                .filter((x) => x.category === c)
+                .reduce((s, x) => s + x.amount, 0),
+              wrap = node("div"),
+              bar = node("div", undefined, "expensebar");
+            bar.style.width = (total ? (amount / total) * 100 : 0) + "%";
+            wrap.append(node("span", c + " · " + this.money(amount)), bar);
+            const option = node("option", c);
+            option.value = c;
+            $("category").append(option);
+            return wrap;
+          }),
+        );
+        $("category").value = current;
+        this.rows();
+      };
+      rows = () => {
+        if (!this.data) return;
+        const q = $("search").value.toLowerCase(),
+          c = $("category").value,
+          s = $("status").value;
+        const rows = this.data.tables.expenses.rows.filter(
+          (r) =>
+            (!q || r.item.toLowerCase().includes(q)) &&
+            (!c || r.category === c) &&
+            (!s || (s === "done" ? r.reimbursed : !r.reimbursed)),
+        );
+        $("count").textContent =
+          rows.length +
+          " 笔 · " +
+          this.money(rows.reduce((sum, r) => sum + r.amount, 0));
+        $("empty").hidden = rows.length > 0;
+        $("rows").replaceChildren(
+          ...rows.map((r) => {
+            const tr = node("tr");
+            for (const v of [
+              r.date,
+              r.category,
+              r.item,
+              this.money(r.amount),
+              r.reimbursed ? "已报销" : "待报销",
+            ])
+              tr.append(node("td", v));
+            return tr;
+          }),
+        );
+      };
+    }
+    new Report();
+  </script>
+</html>
