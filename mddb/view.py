@@ -32,12 +32,16 @@ def render(template,data):
     for c in '<>&\u2028\u2029': encoded=encoded.replace(c,'\\u%04x'%ord(c))
     return template[:start]+encoded+template[end:]
 
-def export(source,template,output):
+def payload(source, projection=None):
+    snap = Snapshot.read(source)
+    data = Namespace(snap.text, snap.path.name).dump()
+    return projection.apply(data) if projection else data
+
+def export(source,template,output,*,projection=None):
     source=Path(source); template=Path(template); output=Path(output)
-    for original in (source,template):
+    for original in [source, template, *(projection.inputs if projection else ())]:
         if output.resolve()==original.resolve() or output.exists() and output.samefile(original): raise ValueError('output must differ from source and template')
-    snapshot=Snapshot.read(source)
-    result=render(template.read_bytes().decode('utf-8'),Namespace(snapshot.text,source.name).dump())
+    result=render(template.read_bytes().decode('utf-8'),payload(source, projection))
     output.write_bytes(result.encode('utf-8'))
 
 class PreviewHandler(BaseHTTPRequestHandler):
@@ -54,8 +58,7 @@ class PreviewHandler(BaseHTTPRequestHandler):
             except (OSError,UnicodeError) as error: self.send(500,{'error':str(error)})
         elif self.path=='/api/data':
             try:
-                snap=Snapshot.read(self.server.source)
-                self.send(200,Namespace(snap.text,snap.path.name).dump())
+                self.send(200,payload(self.server.source, self.server.projection))
             except (OSError,ValueError) as error: self.send(422,{'error':str(error)})
         else: self.send(404,{'error':'not found'})
     def do_POST(self): self.send(405,{'error':'read-only preview'})
@@ -68,8 +71,12 @@ class LocalHTTPServer(ThreadingHTTPServer):
         TCPServer.server_bind(self)
         self.server_name, self.server_port = self.server_address[:2]
 
-def server(source,template,host='127.0.0.1',port=8765,handler=PreviewHandler):
+def server(source,template,host='127.0.0.1',port=8765,handler=PreviewHandler,*,projection=None):
+    if projection:
+        Placeholder(Path(template).read_text(encoding="utf-8"))
+        payload(Path(source), projection)
     result=LocalHTTPServer((host,port),handler); result.source=Path(source).resolve(); result.template=Path(template).resolve()
+    result.projection = projection
     return result
 
 def run(http):

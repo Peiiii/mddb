@@ -104,3 +104,7 @@ See [the release contract](docs/designs/alpha-release.md) and [contributing guid
 ## Maintainer releases
 
 Push a `v<package-version>` tag after updating the coordinated Python/npm versions. The [publish workflow](.github/workflows/publish.yml) runs the compatibility/build/install gates, then publishes with GitHub Actions OIDC, verifies a cold anonymous registry installation and creates the GitHub release. Normal releases require no interactive npm login and no stored personal npm publishing token. The one-time trust is restricted to this repository, `publish.yml` and the tag-only `npm-publish` environment. See [releasing](docs/releasing.md).
+
+### Composable views (source checkout)
+
+Run `python3 -m mddb serve examples/attention/studio.md --view attention` for a local focus and review dashboard. [Bind another schema or swap templates](docs/cli.md#composable-read-only-views) without editing the source document.

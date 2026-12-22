@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "tables": {
+    "items": {"title":"text","focus":["now","next","waiting","review"],"action":"text","goal":"text?"},
+    "goals": {"id":"text","title":"text","measure":"text"}
+  }
+}

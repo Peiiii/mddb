@@ -8,3 +8,4 @@
 - [Release procedure](releasing.md)
 - [Release verification](release-verification.md)
 - [Documentation site design](designs/documentation-site.md) · [site source](../site/README.md)
+- [Composable views and attention dashboard](designs/composable-views.md)

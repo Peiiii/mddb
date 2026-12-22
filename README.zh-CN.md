@@ -47,3 +47,7 @@ Skill 安装到明确指定的项目目录，拒绝覆盖不同内容的已有 S
 ## 后续发版
 
 维护者更新 Python/npm 版本后推送对应 `v<版本>` 标签即可。GitHub Actions 先验证、构建和安装，再通过 OIDC 发布 npm、匿名重装回查并生成 GitHub Release。正常发版不需要再次登录 npm，也不保存个人发布 token。首次受信任配置限定为本仓库、`publish.yml` 工作流及仅允许版本标签的 `npm-publish` 环境。
+
+### 可组合视图（源码版）
+
+在仓库根目录执行 `python3 -m mddb serve examples/attention/studio.md --view attention` 打开本机专注页和复盘页。通过 [契约与绑定](docs/designs/composable-views.md)接入不同文档，或用 [CLI](docs/cli.md#composable-read-only-views) 切换独立简报模板。

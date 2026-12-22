@@ -37,7 +37,10 @@ def parser():
         if name in ('query','inspect','get','dump'):
             choices={'query':['table','json','csv','md'],'inspect':['table','json'],'get':['raw','json'],'dump':['json']}[name]
             sub.add_argument('--format',choices=choices,default=choices[0])
-        if name in ('render','serve'): sub.add_argument('--template',required=True)
+        if name in ('render','serve'):
+            sub.add_argument('--template', help='Trusted HTML template')
+            sub.add_argument('--view', help='attention or path to a contract JSON file')
+            sub.add_argument('--bind', help='Field mapping JSON file or zh for attention')
         if name=='render': sub.add_argument('-o','--output',required=True)
         if name=='serve': sub.add_argument('--host',default='127.0.0.1'); sub.add_argument('--port',type=int,default=8765)
     return p
@@ -59,8 +62,21 @@ def main(argv=None):
             elif not args.target: raise ValueError('skill install requires --target DIRECTORY')
             else: print(install(args.target))
             return 0
-        if args.command=='render': view.export(args.file,args.template,args.output); return 0
-        if args.command=='serve': view.run(view.server(args.file,args.template,args.host,args.port)); return 0
+        if args.command in ('render', 'serve'):
+            from .projection import Projection
+            if args.bind and not args.view:
+                raise ValueError('--bind requires --view')
+            projection = Projection(args.view, args.bind) if args.view else None
+            if not projection and not args.template:
+                raise ValueError('specify --view or --template')
+            template = args.template or projection.template
+            if args.command == 'render':
+                view.export(args.file, template, args.output, projection=projection)
+            else:
+                if projection and args.host != '127.0.0.1':
+                    raise ValueError('views require loopback 127.0.0.1')
+                view.run(view.server(args.file, template, args.host, args.port, projection=projection))
+            return 0
         snap=Snapshot.read(args.file); command=args.command
         if command=='tables':
             tables=markdown.parse(snap.text)

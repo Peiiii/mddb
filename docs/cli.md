@@ -45,3 +45,20 @@ YAML is a documented subset for configuration data, not a full YAML implementati
 ## HTML snapshots
 
 Templates must contain exactly one closed `<script id="mddb-data" type="application/json"></script>`. MDDB embeds the namespace as escaped JSON. Template code controls display; template scripts are trusted local code. Export refuses to overwrite the source/template, including hard-link aliases. Generated reports have snapshot data; live preview rereads the file.
+
+## Composable read-only views
+
+From the repository root, run the examples with the local CLI (or replace `python3 -m mddb` with an installed version that supports `--view`).
+
+```sh
+python3 -m mddb serve examples/attention/studio.md --view attention --port 8783
+python3 -m mddb render examples/attention/studio.md --view attention -o focus.html
+python3 -m mddb render examples/attention/studio.md --view attention --template examples/attention/brief.html -o brief.html
+```
+
+- Use `--view attention` for the bundled [contract](../mddb/assets/views/attention/contract.json) and its adjacent index.html. Use `--view path/to/contract.json` to supply a different contract. Use `--template other.html` alongside either to replace just the renderer. The template must be trusted and self-contained.
+- The canonical tables are items (title, focus, action, goal) and goals (id, title, measure). Focus is one of now, next, waiting, review. The goal column must exist but may contain blank cells. Use stable text identifiers such as G1. An optional [Chinese mapping](../mddb/assets/views/attention/zh.json) is available with `--view attention --bind zh`. Supply `--bind file.json` for other names. Unspecified names map to themselves.
+- Contract version 1 maps each logical table to a field/type object. Types are nonempty text (`text`), nullable text (`text?`) or an array of allowed text values. A binding maps each logical table to optional `table` (source name), `fields` (logical key to source column) and `values` (logical enum key to a map from source values to canonical values). Fields outside the contract are omitted. Only trust templates you have reviewed. Projection is not a sandbox.
+- A live view uses the JSON from `GET /api/data`. An exported view uses the same payload embedded in the mddb-data script. The root contains only tables, with columns and rows. Missing tables, fields and invalid values fail at startup or return HTTP 422 if data changes. Refresh the page after Markdown edits. Restart after changing the contract or bindings. With no --view, existing --template calls still receive the full namespace.
+
+See [design and verification](designs/composable-views.md).
