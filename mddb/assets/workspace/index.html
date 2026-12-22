@@ -379,14 +379,14 @@
       scroll-behavior: smooth;
     }
     .document {
-      max-width: 1060px;
-      margin: 32px auto 90px;
+      max-width: 1240px;
+      margin: 26px auto 84px;
       background: white;
-      min-height: calc(100% - 70px);
-      padding: 48px 62px 40px;
-      border: 1px solid #edf0e8;
-      border-radius: 11px;
-      box-shadow: 0 4px 30px #273d2503;
+      min-height: calc(100% - 60px);
+      padding: 40px 46px 40px;
+      border: 1px solid #e6ebe3;
+      border-radius: 12px;
+      box-shadow: 0 6px 28px rgba(32, 57, 46, 0.04);
     }
     .document-meta {
       font-size: 10px;
@@ -532,168 +532,350 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
       margin-bottom: 12px;
     }
     .table-name {
-      font-size: 11px;
-      color: #87947b;
+      font-size: 12.5px;
+      font-weight: 550;
+      color: #4f6154;
       display: flex;
-      gap: 6px;
+      gap: 7px;
       align-items: center;
     }
     .table-name svg {
-      width: 13px;
+      width: 14px;
+      height: 14px;
+      color: var(--green);
     }
     .views {
       display: flex;
-      padding: 2px;
-      background: #f2f5ed;
-      border-radius: 6px;
+      padding: 3px;
+      background: #eff3ec;
+      border-radius: 8px;
       gap: 2px;
     }
     .views button {
       border: 0;
       background: transparent;
-      padding: 5px 8px;
-      font-size: 10px;
-      color: #89957e;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #637367;
+      border-radius: 6px;
     }
     .views button[aria-pressed="true"] {
       background: white;
-      color: #46643a;
-      box-shadow: 0 1px 3px #233c2510;
+      color: var(--ink);
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(32, 57, 46, 0.08);
     }
     .table-controls {
       display: flex;
-      gap: 6px;
+      gap: 7px;
       flex-wrap: wrap;
       align-items: center;
-      margin-bottom: 11px;
+      margin-bottom: 12px;
     }
     .table-controls input {
       flex: 1;
-      min-width: 110px;
-      width: 130px;
-      font-size: 11px;
-      padding: 7px 9px;
-    }
-    .table-controls select {
-      font-size: 10px;
-      padding: 7px;
-      max-width: 150px;
-    }
-    .table-controls button {
-      font-size: 10px;
-      padding: 7px 8px;
-    }
-    .table-scroller {
-      overflow: auto;
-      max-width: 100%;
-      border: 1px solid var(--line);
+      min-width: 150px;
+      width: 180px;
+      font-size: 12.5px;
+      padding: 7px 10px;
       border-radius: 7px;
     }
-    table {
-      border-collapse: collapse;
-      min-width: 100%;
+    .table-controls select {
       font-size: 12px;
+      padding: 7px 9px;
+      max-width: 168px;
+      border-radius: 7px;
+    }
+    .table-controls button {
+      font-size: 12px;
+      padding: 7px 10px;
+      border-radius: 7px;
+    }
+    .table-scroller {
+      position: relative;
+      overflow: auto;
+      max-width: 100%;
+      max-height: min(68dvh, 720px);
+      border: 1px solid #dfe6dc;
+      border-radius: 9px;
+      background: #fff;
+    }
+    table {
+      table-layout: fixed;
+      border-collapse: separate;
+      border-spacing: 0;
+      width: 100%;
+      font-size: 13px;
       white-space: nowrap;
+    }
+    .mddb-grid thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #f5f7f3;
+      color: #4b5b50;
+      font-size: 12px;
+      font-weight: 600;
+      border-bottom: 1px solid #dfe6dc;
+      border-right: 1px solid #e9ede6;
+      padding: 0;
+      height: 38px;
+      vertical-align: middle;
+    }
+    .mddb-grid thead th:last-child {
+      border-right: 0;
     }
     th {
       text-align: left;
-      font-size: 10px;
-      font-weight: 500;
-      color: #849278;
-      background: #f7f9f3;
+      font-size: 12px;
+      font-weight: 600;
+      color: #4b5b50;
+      background: #f5f7f3;
+      padding: 10px 12px;
+      border-bottom: 1px solid #dfe6dc;
     }
-    th,
+    .th-sort-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      width: 100%;
+      height: 38px;
+      padding: 0 11px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .th-sort-btn:hover {
+      background: #ebf0e8;
+      color: var(--ink);
+    }
+    .th-sort-btn[data-active="true"] {
+      background: #e9f2eb;
+      color: var(--green);
+    }
+    .th-sort-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .th-sort-ind {
+      font-size: 10px;
+      color: #8b9a8e;
+      opacity: 0.55;
+      flex: none;
+    }
+    .th-sort-btn[data-active="true"] .th-sort-ind {
+      color: var(--green);
+      opacity: 1;
+    }
+    .col-resize {
+      position: absolute;
+      top: 0;
+      right: -5px;
+      width: 10px;
+      height: 100%;
+      cursor: col-resize;
+      z-index: 6;
+      touch-action: none;
+    }
+    .col-resize::after {
+      content: "";
+      position: absolute;
+      top: 7px;
+      bottom: 7px;
+      left: 4px;
+      width: 2px;
+      border-radius: 2px;
+      background: transparent;
+      transition: background 0.12s ease;
+    }
+    .mddb-grid thead th:hover .col-resize::after {
+      background: rgba(36, 101, 77, 0.25);
+    }
+    .col-resize:hover::after,
+    .col-resize.is-dragging::after {
+      background: var(--green);
+      top: 0;
+      bottom: 0;
+    }
+    body.mddb-col-resizing,
+    .mddb-grid.is-col-resizing,
+    .mddb-grid.is-col-resizing * {
+      cursor: col-resize !important;
+      user-select: none !important;
+    }
     td {
-      padding: 12px 13px;
-      border-bottom: 1px solid #edf1e7;
+      padding: 10px 12px;
+      border-bottom: 1px solid #edf1eb;
+      border-right: 1px solid #f2f5f0;
+      color: #2f4035;
+      background: #fff;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      vertical-align: middle;
+      line-height: 1.45;
+    }
+    td:last-child {
+      border-right: 0;
     }
     tr:last-child td {
       border-bottom: 0;
     }
-    td {
-      color: #5d6e50;
-      max-width: 350px;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    tbody tr:hover td {
+      background: #f6faf5;
+    }
+    .mddb-grid tbody tr {
+      cursor: pointer;
+    }
+    .mddb-grid thead th.col-pin-left {
+      position: sticky;
+      left: 0;
+      z-index: 4;
+    }
+    .mddb-grid tbody td.col-pin-left {
+      position: sticky;
+      left: 0;
+      z-index: 1;
+    }
+    .table-scroller[data-scroll-left="true"] .col-pin-left {
+      box-shadow: 4px 0 10px -4px rgba(32, 57, 46, 0.14);
+    }
+    .mddb-grid thead th.col-pin-right {
+      position: sticky;
+      right: 0;
+      z-index: 4;
+      border-left: 1px solid #e6ece4;
+      padding: 0 10px;
+      text-align: center;
+    }
+    .mddb-grid tbody td.col-pin-right {
+      position: sticky;
+      right: 0;
+      z-index: 1;
+      border-left: 1px solid #eef2ec;
+      text-align: center;
+      padding: 6px 8px;
+    }
+    .table-scroller[data-scroll-right="true"] .col-pin-right {
+      box-shadow: -4px 0 10px -4px rgba(32, 57, 46, 0.14);
     }
     td:first-child {
-      color: #3b5031;
+      color: var(--ink);
+      font-weight: 560;
     }
     td button {
-      font-size: 10px;
-      padding: 4px 7px;
+      font-size: 12px;
+      padding: 4px 8px;
       border-color: transparent;
-      color: #8b9981;
+      color: #6b7c70;
     }
     td:first-child button {
-      font-size: 12px;
-      color: #465e39;
+      font-size: 13px;
+      font-weight: 560;
+      color: var(--ink);
       padding: 0;
       justify-content: flex-start;
       text-align: left;
-      max-width: 300px;
+      width: 100%;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      background: transparent;
+    }
+    td:first-child button:hover {
+      color: var(--green);
+      background: transparent;
     }
     .pill {
-      display: inline-block;
-      padding: 3px 7px;
-      border-radius: 4px;
-      font-size: 10px;
-      background: #edf4e5;
-      color: #71915d;
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 550;
+      line-height: 1.3;
+      background: #e9f3e7;
+      color: #2f6840;
     }
     .pill[data-tone="1"] {
-      background: #f8f1df;
-      color: #a98b4c;
+      background: #fbf1dc;
+      color: #93681e;
     }
     .pill[data-tone="2"] {
-      background: #e8eef7;
-      color: #6d8bab;
+      background: #e6effa;
+      color: #2f5f91;
+    }
+    .pill[data-tone="3"] {
+      background: #f3eaf9;
+      color: #6a448d;
+    }
+    .pill[data-tone="4"] {
+      background: #fae8e6;
+      color: #993f37;
+    }
+    .pill[data-tone="5"] {
+      background: #eef1f0;
+      color: #4f5e58;
     }
     .table-summary {
-      font-size: 10px;
-      color: #99a58c;
-      margin-top: 9px;
+      font-size: 12px;
+      color: #6f7f73;
+      margin-top: 10px;
       display: flex;
-      gap: 12px;
+      gap: 14px;
       flex-wrap: wrap;
     }
     .group-title {
-      font-size: 11px;
-      color: #788a6c;
-      margin: 14px 0 9px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #364a3e;
+      margin: 16px 0 10px;
       display: flex;
-      gap: 6px;
+      gap: 7px;
       align-items: center;
     }
     .record-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 12px;
     }
     .record {
-      border: 1px solid var(--line);
-      border-radius: 7px;
+      border: 1px solid #e1e8de;
+      border-radius: 10px;
       padding: 16px;
       min-width: 0;
       background: white;
+      box-shadow: 0 1px 3px rgba(32, 57, 46, 0.03);
+      transition:
+        border-color 0.14s ease,
+        box-shadow 0.14s ease;
+    }
+    .record:hover {
+      border-color: #c5d6c6;
+      box-shadow: 0 4px 12px rgba(32, 57, 46, 0.06);
     }
     .record h4 {
-      font-size: 13px;
-      line-height: 1.5;
-      margin: 0 0 13px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.45;
+      margin: 0 0 10px;
       overflow-wrap: anywhere;
     }
     .record p {
-      font-size: 11px;
-      color: #8c9980;
-      line-height: 1.7;
+      font-size: 12px;
+      color: #5f6f64;
+      line-height: 1.65;
       margin: 4px 0;
       overflow-wrap: anywhere;
     }
@@ -704,24 +886,25 @@
     }
     .kanban {
       display: flex;
-      gap: 12px;
+      gap: 14px;
       overflow: auto;
-      padding-bottom: 5px;
+      padding-bottom: 8px;
     }
     .lane {
-      flex: 0 0 220px;
-      background: #f7f9f3;
-      border-radius: 7px;
-      padding: 12px;
+      flex: 0 0 264px;
+      background: #f3f6f1;
+      border: 1px solid #e6ece3;
+      border-radius: 10px;
+      padding: 13px;
       min-width: 0;
     }
     .lane > .record {
       margin-top: 10px;
     }
     .lane h5 {
-      font-size: 11px;
-      font-weight: 500;
-      color: #8a997e;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #364a3e;
       margin: 0;
     }
     .readonly {
@@ -1118,6 +1301,15 @@
       }
       .sidebar .side-actions button {
         min-height: 34px;
+      }
+      .mddb-grid thead th.col-pin-right,
+      .mddb-grid tbody td.col-pin-right {
+        position: static;
+        border-left: 0;
+        box-shadow: none !important;
+      }
+      .col-resize {
+        display: none;
       }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -2207,7 +2399,7 @@
                 const grid = node("div", undefined, "record-grid");
                 grid.append(...items.map((r) => this.recordCard(block, r)));
                 body.append(grid);
-              } else body.append(this.recordTable(block, items));
+              } else body.append(this.recordTable(block, items, v, body));
             }
           const summary = node("div", undefined, "table-summary");
           summary.append(
@@ -2253,20 +2445,194 @@
           card.append(edit);
           return card;
         };
-        recordTable = (block, rows) => {
+        colWidthKey = (block) =>
+          "mddb:table-widths:" + (this.payload?.name || "") + ":" + block.name;
+        readColWidths = (block) => {
+          try {
+            const raw = JSON.parse(
+              localStorage.getItem(this.colWidthKey(block)) || "{}",
+            );
+            return raw && typeof raw === "object" && !Array.isArray(raw)
+              ? raw
+              : {};
+          } catch {
+            return {};
+          }
+        };
+        saveColWidths = (block, widths) => {
+          try {
+            localStorage.setItem(
+              this.colWidthKey(block),
+              JSON.stringify(widths),
+            );
+          } catch {}
+        };
+        defaultColWidth = (col, index, rows) => {
+          if (index === 0) return 220;
+          if (col.type === "INTEGER" || col.type === "REAL") return 112;
+          if (col.type === "BOOLEAN") return 96;
+          const maxLen = Math.max(
+            col.name.length,
+            ...rows.slice(0, 40).map((r) => display(r.values[index]).length),
+          );
+          if (maxLen <= 6) return 116;
+          if (maxLen <= 14) return 168;
+          if (maxLen <= 28) return 240;
+          return 300;
+        };
+        syncScrollEdges = (scroller) => {
+          if (!scroller) return;
+          scroller.toggleAttribute("data-scroll-left", scroller.scrollLeft > 2);
+          scroller.toggleAttribute(
+            "data-scroll-right",
+            scroller.scrollWidth - scroller.clientWidth - scroller.scrollLeft >
+              2,
+          );
+        };
+        recordTable = (block, rows, v, hostBody) => {
+          const isPhone = matchMedia("(max-width: 760px)").matches;
+          const widths = isPhone ? {} : this.readColWidths(block);
+          const ACTION_W = 72;
+          const getW = (col, i) => {
+            const saved = widths[col.name];
+            const base =
+              Number.isFinite(saved) && saved >= 80 && saved <= 720
+                ? Math.round(saved)
+                : this.defaultColWidth(col, i, rows);
+            return isPhone ? Math.min(base, i === 0 ? 176 : 196) : base;
+          };
           const scroller = node("div", undefined, "table-scroller"),
-            table = node("table"),
+            table = node("table", undefined, "mddb-grid"),
+            colgroup = node("colgroup"),
             head = node("thead"),
-            tr = node("tr");
-          for (const c of block.columns) tr.append(node("th", c.name));
-          tr.append(node("th", ""));
-          head.append(tr);
+            headRow = node("tr");
+          let totalW = ACTION_W;
+          const colEls = [];
+          block.columns.forEach((c, i) => {
+            const w = getW(c, i);
+            totalW += w;
+            const colEl = node("col");
+            colEl.style.width = w + "px";
+            colgroup.append(colEl);
+            colEls.push(colEl);
+
+            const th = node("th");
+            if (i === 0) th.classList.add("col-pin-left");
+            const sortKey = String(i);
+            const activeAsc = v && v.sort === sortKey;
+            const activeDesc = v && v.sort === "-" + sortKey;
+            const active = activeAsc || activeDesc;
+            const sortBtn = button(
+              "",
+              () => {
+                if (!v || !hostBody) return;
+                v.sort = activeAsc ? "-" + sortKey : activeDesc ? "" : sortKey;
+                const select = hostBody
+                  .closest(".table-block")
+                  ?.querySelector(
+                    `select[aria-label="表格排序 ${CSS.escape(block.name)}"]`,
+                  );
+                if (select) select.value = v.sort;
+                this.drawTable(block, hostBody, v);
+              },
+              "th-sort-btn",
+            );
+            sortBtn.dataset.active = String(active);
+            sortBtn.title = "点击切换排序 · 拖拽右边线调整列宽，双击复原";
+            const label = node("span", c.name, "th-sort-label");
+            const ind = node(
+              "span",
+              activeAsc ? "▲" : activeDesc ? "▼" : "⇅",
+              "th-sort-ind",
+            );
+            sortBtn.append(label, ind);
+            th.append(sortBtn);
+
+            if (!isPhone) {
+              const handle = node("span", undefined, "col-resize");
+              handle.title = "拖拽调整列宽，双击恢复默认";
+              handle.addEventListener("pointerdown", (e) => {
+                if (e.button !== 0) return;
+                e.preventDefault();
+                e.stopPropagation();
+                const startX = e.clientX;
+                const startW = parseFloat(colEl.style.width) || w;
+                let curW = startW;
+                handle.classList.add("is-dragging");
+                table.classList.add("is-col-resizing");
+                document.body.classList.add("mddb-col-resizing");
+                const onMove = (me) => {
+                  curW = Math.round(
+                    Math.max(80, Math.min(720, startW + (me.clientX - startX))),
+                  );
+                  colEl.style.width = curW + "px";
+                  const sum =
+                    ACTION_W +
+                    colEls.reduce(
+                      (acc, el) => acc + (parseFloat(el.style.width) || 120),
+                      0,
+                    );
+                  table.style.width = sum + "px";
+                  this.syncScrollEdges(scroller);
+                };
+                const onUp = () => {
+                  handle.classList.remove("is-dragging");
+                  table.classList.remove("is-col-resizing");
+                  document.body.classList.remove("mddb-col-resizing");
+                  window.removeEventListener("pointermove", onMove);
+                  window.removeEventListener("pointerup", onUp);
+                  if (curW !== startW) {
+                    widths[c.name] = curW;
+                    this.saveColWidths(block, widths);
+                  }
+                };
+                window.addEventListener("pointermove", onMove);
+                window.addEventListener("pointerup", onUp);
+              });
+              handle.addEventListener("dblclick", (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                delete widths[c.name];
+                this.saveColWidths(block, widths);
+                const defW = this.defaultColWidth(c, i, rows);
+                colEl.style.width = defW + "px";
+                const sum =
+                  ACTION_W +
+                  colEls.reduce(
+                    (acc, el) => acc + (parseFloat(el.style.width) || 120),
+                    0,
+                  );
+                table.style.width = sum + "px";
+                this.syncScrollEdges(scroller);
+              });
+              th.append(handle);
+            }
+            headRow.append(th);
+          });
+          const actionCol = node("col");
+          actionCol.style.width = ACTION_W + "px";
+          colgroup.append(actionCol);
+          const actionTh = node("th", "操作", "col-pin-right");
+          headRow.append(actionTh);
+          head.append(headRow);
+          table.style.width = totalW + "px";
+          table.style.minWidth = "100%";
+
+          const distinctByCol = block.columns.map((_, i) => [
+            ...new Set(block.rows.map((r) => r[i])),
+          ]);
           const tbody = node("tbody");
           for (const row of rows) {
             const tr = node("tr");
+            tr.addEventListener("click", (e) => {
+              if (e.target.closest("button, a, input")) return;
+              if (this.busy || !this.connected) return;
+              this.editRow(block, row.index);
+            });
             row.values.forEach((value, i) => {
               const td = node("td");
               if (i === 0) {
+                td.classList.add("col-pin-left");
                 const b = button(
                   display(value),
                   () => this.editRow(block, row.index),
@@ -2281,18 +2647,23 @@
               } else if (
                 typeof value === "boolean" ||
                 (block.columns[i].type === "TEXT" &&
-                  new Set(block.rows.map((r) => r[i])).size <= 5 &&
-                  value !== null)
+                  distinctByCol[i].length <= 6 &&
+                  value !== null &&
+                  display(value).length <= 16)
               ) {
                 const pill = node("span", display(value), "pill");
                 pill.dataset.tone = String(
-                  [...new Set(block.rows.map((r) => r[i]))].indexOf(value) % 3,
+                  Math.max(0, distinctByCol[i].indexOf(value)) % 6,
                 );
                 td.append(pill);
-              } else td.textContent = display(value);
+              } else {
+                const text = display(value);
+                td.textContent = text;
+                if (text.length > 16) td.title = text;
+              }
               tr.append(td);
             });
-            const actions = node("td"),
+            const actions = node("td", undefined, "col-pin-right"),
               remove = button(
                 "删除",
                 () => this.deleteRow(block, row.index),
@@ -2307,8 +2678,14 @@
             tr.append(actions);
             tbody.append(tr);
           }
-          table.append(head, tbody);
+          table.append(colgroup, head, tbody);
           scroller.append(table);
+          scroller.addEventListener(
+            "scroll",
+            () => this.syncScrollEdges(scroller),
+            { passive: true },
+          );
+          requestAnimationFrame(() => this.syncScrollEdges(scroller));
           return scroller;
         };
         openModal = (title, builder, wide = false) => {
