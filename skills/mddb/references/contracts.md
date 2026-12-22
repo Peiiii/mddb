@@ -1,14 +1,8 @@
 # View recipes
 
-A directory is registered by containing contract.json and index.html under the chosen parent. There is no global registration write. Select by explicit directory path. The bare name attention always selects the packaged version. Use ./attention for a local folder of that name.
+A directory is registered by containing contract.json and index.html under the chosen parent. There is no global registration write. Select by explicit directory path. There are no reserved application names. Init copies the selected contract and supplies neutral HTML. Pass the original binding by path. The shorthand --bind zh reads zh.json next to the selected contract.
 
-## Attention
-
-The built-in contract has items(title, focus, action, goal) and goals(id, title, measure). Focus values are now, next, waiting, review. A blank goal is valid. Map goal to goals.id. A task can be important without being in progress. Do not derive focus from status or creation time. Group unlinked entries explicitly, and flag dangling and duplicate identifiers.
-
-`--from attention` copies contract.json and zh.json with a neutral HTML starter. `--bind zh` uses the adjacent zh.json. It maps 关注事项(事项, 关注, 下一步或重看条件, 目标) and 目标(编号, 希望实现的结果, 怎样知道有进展). Other input columns are omitted. `--from /path/to/view` copies only its contract and the neutral starter. Supply the original binding by path when appropriate.
-
-## A different domain
+## Example contract
 
 Save a separate contract file, for example books.json, then run `mddb views init "$DIR" --from books.json`. Required columns are logical, text must be a nonempty string and text? allows null cells. Numeric-looking IDs may infer as numbers. Choose a text identifier column or document the incompatibility without silently changing the source.
 
@@ -26,4 +20,4 @@ Read tables.books.rows in the starter. The viewer gets only the declared tables 
 
 ## Relationships
 
-For advisory checks, add a top-level field such as `"references":[{"from":["items","goal"],"to":["goals","id"]}]` to a v1 contract. Use logical names. Check reports missing targets, empty target keys and duplicates by row number. Null source references are allowed. Use --strict for automated acceptance. Live pages must still handle inconsistencies.
+For advisory checks, add a top-level field such as `"references":[{"from":["books","author"],"to":["authors","id"]}]` to a v1 contract. Declare books.author and authors.id in the tables first. Use logical names. Check reports missing targets, empty target keys and duplicates by row number. Null source references are allowed. Use --strict for automated acceptance. Live pages must still handle inconsistencies.

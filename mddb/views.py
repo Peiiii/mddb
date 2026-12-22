@@ -3,25 +3,23 @@ import json
 from pathlib import Path
 import shutil
 import tempfile
-from .projection import ATTENTION, Projection
+from .projection import Projection
 from . import view
 
-STARTER = ATTENTION.parent.parent / 'starter' / 'index.html'
+STARTER = Path(__file__).parent / 'assets' / 'starter'
 
 
 def scaffold(directory, base):
     target = Path(directory)
     if target.exists() or target.is_symlink():
         raise FileExistsError(f'Choose a new view directory: {target}')
-    contract = Projection(base).inputs[0]
+    contract = Projection(base or STARTER).inputs[0]
     target.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=target.parent) as tmp:
         staged = Path(tmp) / 'view'
         staged.mkdir()
-        shutil.copyfile(STARTER, staged / 'index.html')
+        shutil.copyfile(STARTER / 'index.html', staged / 'index.html')
         shutil.copyfile(contract, staged / 'contract.json')
-        if base == 'attention':
-            shutil.copyfile(ATTENTION / 'zh.json', staged / 'zh.json')
         staged.rename(target)
     return {'view': str(target), 'template': str(target / 'index.html')}
 
@@ -30,11 +28,11 @@ def discover(directory):
     root = Path(directory)
     if not root.is_dir():
         raise NotADirectoryError(str(root))
-    entries = [{'view': 'attention', 'builtin': True}]
+    entries = []
     for path in sorted(root.iterdir()):
         if path.is_symlink() or not path.is_dir() or not (path / 'contract.json').is_file():
             continue
-        # Listing never loads user code. Absolute paths avoid collisions with built-in names.
+        # Listing never loads user code. Absolute paths work from other directories.
         entries.append({'view': str(path.resolve()), 'template_present': (path / 'index.html').is_file()})
     return entries
 
@@ -75,7 +73,7 @@ def configure(commands):
         dest='action', required=True)
     init = commands.add_parser('init', help='Create a new view folder without copying source records')
     init.add_argument('directory')
-    init.add_argument('--from', dest='base', default='attention', help='attention, a contract file or a view directory')
+    init.add_argument('--from', dest='base', help='Contract file or directory (default: mddb init sample)')
     listing = commands.add_parser('list', help='List immediate child view directories')
     listing.add_argument('directory', nargs='?', default='.')
     validate = commands.add_parser('check', help='Check schema, records and template slot without executing HTML')

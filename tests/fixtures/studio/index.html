@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>行动简报</title>
+<title>展品目录</title>
 <style>
 body{max-width:46rem;padding:4vw;margin:auto;font:16px/1.7 system-ui;color:#203329}
 h1{border-bottom:2px solid;padding-bottom:.5em}h2{font-size:16px;color:#286345;margin:2em 0 .3em}
 article{break-inside:avoid;padding:.6em 0;border-bottom:1px solid #ddd;overflow-wrap:anywhere}
 p{margin:.25em 0;color:#53635a}
-</style></head><body><h1>行动简报</h1><main></main>
+</style></head><body><h1>展品目录</h1><main></main>
 <script id="mddb-data" type="application/json"></script>
 <script>
 const root=document.querySelector('main');
@@ -21,17 +21,17 @@ async function show(){
   const raw=document.getElementById('mddb-data').textContent.trim();
   const data=raw?JSON.parse(raw):await (await fetch('/api/data')).json();
   if(data.error)throw Error(data.error);
-  for(const [key,label] of Object.entries({now:'当前',next:'接着做',waiting:'等待条件',review:'待核对'})){
-    const rows=data.tables.items.rows.filter(x=>x.focus===key);
+  for(const [key,label] of Object.entries({painting:'绘画',photo:'摄影',sculpture:'雕塑',installation:'装置'})){
+    const rows=data.tables.items.rows.filter(x=>x.medium===key);
     if(!rows.length)continue;
     add(root,'h2',label+' · '+rows.length);
     for(const item of rows){
       const article=add(root,'article','');
       add(article,'strong',item.title);
-      add(article,'p',item.action);
+      add(article,'p',item.material);
     }
   }
-  if(!root.children.length)add(root,'p','暂无事项');
+  if(!root.children.length)add(root,'p','暂无展品');
 }
 show().catch(e=>{root.textContent='读取失败。'+e.message});
 </script></body></html>

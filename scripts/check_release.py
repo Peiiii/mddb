@@ -20,8 +20,7 @@ def main():
     check_versions(version, package)
     assert not package.get('dependencies'), 'The launcher must remain npm dependency-free'
     for relative in ('LICENSE', 'README.md', 'README.zh-CN.md', 'mddb/assets/quickstart.md', 'mddb/assets/workspace/index.html',
-                     'mddb/assets/views/attention/contract.json', 'mddb/assets/views/attention/index.html',
-                     'mddb/assets/views/attention/zh.json', 'skills/mddb/SKILL.md', 'mddb/assets/starter/index.html'):
+                     'mddb/assets/starter/contract.json', 'skills/mddb/SKILL.md', 'mddb/assets/starter/index.html'):
         assert (ROOT / relative).is_file(), f'Missing distribution input: {relative}'
     skill = ROOT / 'skills/mddb/SKILL.md'
     text = skill.read_text()

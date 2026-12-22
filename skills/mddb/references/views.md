@@ -10,12 +10,12 @@ Deliver an independent, working view that another agent can launch without the o
 
 ## Build independently
 
-Example for an attention dashboard. Set FILE to the actual source and DIR to a new folder. Omit both --bind zh arguments for canonical English columns. Use a JSON path for different names.
+Set FILE to the authorized document, DIR to a new directory and BASE to a trusted view directory or contract file. Use the project's binding path with both check and serve when names differ. Without --from, init matches the sample from mddb init.
 
 ```sh
-mddb views init "$DIR" --from attention
-mddb views check "$FILE" --view "$DIR" --bind zh
-mddb serve "$FILE" --view "$DIR" --bind zh --port 8790
+mddb views init "$DIR" --from "$BASE"
+mddb views check "$FILE" --view "$DIR" --strict
+mddb serve "$FILE" --view "$DIR" --port 8790
 ```
 
 Init produces a working generic scaffold. Replace its draw function, layout, styles and page title with the requested application. The scaffold itself is not a finished design. Keep exactly one mddb-data slot and both data paths (embedded snapshot and GET /api/data). Use logical rows, no hardcoded records, host, file path, or fixed row positions. Render document values via textContent. Use a self-contained HTML file with no external uploads, analytics, or third-party scripts. Do not expose IDs or metadata unless the task requires them.

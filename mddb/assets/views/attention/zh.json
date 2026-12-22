@@ -1,8 +1,0 @@
-{
-  "items": {
-    "table": "关注事项",
-    "fields": {"title":"事项","focus":"关注","action":"下一步或重看条件","goal":"目标"},
-    "values": {"focus":{"当前":"now","接着做":"next","等条件":"waiting","待核对":"review"}}
-  },
-  "goals": {"table":"目标","fields":{"id":"编号","title":"希望实现的结果","measure":"怎样知道有进展"}}
-}

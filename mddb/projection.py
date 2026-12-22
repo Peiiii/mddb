@@ -2,8 +2,6 @@
 from pathlib import Path
 import json
 
-ATTENTION = Path(__file__).parent / 'assets' / 'views' / 'attention'
-
 
 def mapping(value, where, allowed=None):
     if not isinstance(value, dict):
@@ -24,7 +22,7 @@ def read_config(path):
 
 class Projection:
     def __init__(self, view, binding=None):
-        contract = ATTENTION / 'contract.json' if view == 'attention' else Path(view)
+        contract = Path(view)
         if contract.is_dir():
             contract = contract / 'contract.json'
         self.template = contract.with_name('index.html')

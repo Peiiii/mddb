@@ -113,6 +113,6 @@ Push a `v<package-version>` tag after updating the coordinated Python/npm versio
 
 ### Composable views (source checkout)
 
-Run `python3 -m mddb serve examples/attention/studio.md --view attention` for a local focus and review dashboard. [Bind another schema or swap templates](docs/cli.md#composable-read-only-views) without editing the source document.
+Try `mddb init sample.md`, `mddb views init demo`, then `mddb serve sample.md --view demo`. [Bind another schema or swap templates](docs/cli.md#composable-read-only-views) without editing the source document.
 
 [View development guide](skills/mddb/references/views.md) · [Scaffold, discover and validate views](docs/cli.md#view-development)

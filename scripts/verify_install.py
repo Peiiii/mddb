@@ -40,11 +40,12 @@ class InstalledVerification:
         self.run('views', 'init', 'views/my layout')
         found = json.loads(self.run('views', 'list', 'views'))
         assert any(Path(entry['view']).name == 'my layout' for entry in found)
-        source = ROOT / 'examples/attention/studio.md'
+        source = self.directory / 'starter.md'
+        self.run('init', str(source))
         args = [str(source), '--view', 'views/my layout']
-        assert json.loads(self.run('views', 'check', *args))['rows'] == {'items': 4, 'goals': 2}
+        assert json.loads(self.run('views', 'check', *args))['rows'] == {'tasks': 2}
         self.run('render', *args, '-o', 'preview.html')
-        assert '印制导览卡' in (self.directory / 'preview.html').read_text(encoding='utf-8')
+        assert 'Test the CLI' in (self.directory / 'preview.html').read_text(encoding='utf-8')
         return {'view_skill_scaffold_and_render': 'passed'}
 
     def file_flow(self):

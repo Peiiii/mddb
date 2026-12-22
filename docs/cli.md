@@ -51,13 +51,13 @@ Templates must contain exactly one closed `<script id="mddb-data" type="applicat
 From the repository root, run the examples with the local CLI (or replace `python3 -m mddb` with an installed version that supports `--view`).
 
 ```sh
-python3 -m mddb serve examples/attention/studio.md --view attention --port 8783
-python3 -m mddb render examples/attention/studio.md --view attention -o focus.html
-python3 -m mddb render examples/attention/studio.md --view attention --template examples/attention/brief.html -o brief.html
+python3 -m mddb init sample.md
+python3 -m mddb views init demo
+python3 -m mddb render sample.md --view demo -o demo.html
+python3 -m mddb serve sample.md --view demo
 ```
 
-- Use `--view attention` for the bundled [contract](../mddb/assets/views/attention/contract.json) and its adjacent index.html. Use `--view path/to/contract.json` to supply a different contract. Use `--template other.html` alongside either to replace just the renderer. The template must be trusted and self-contained.
-- The canonical tables are items (title, focus, action, goal) and goals (id, title, measure). Focus is one of now, next, waiting, review. The goal column must exist but may contain blank cells. Use stable text identifiers such as G1. An optional [Chinese mapping](../mddb/assets/views/attention/zh.json) is available with `--view attention --bind zh`. Supply `--bind file.json` for other names. Unspecified names map to themselves.
+- Select a trusted directory containing contract.json and index.html or specify the contract file. All view names resolve as paths. To migrate a former built-in preset, save its directory from the previous checkout and pass its path. Override HTML with --template or supply a mapping with --bind file.json.
 - Contract version 1 maps each logical table to a field/type object. Types are nonempty text (`text`), nullable text (`text?`) or an array of allowed text values. A binding maps each logical table to optional `table` (source name), `fields` (logical key to source column) and `values` (logical enum key to a map from source values to canonical values). Fields outside the contract are omitted. Only trust templates you have reviewed. Projection is not a sandbox.
 - A live view uses the JSON from `GET /api/data`. An exported view uses the same payload embedded in the mddb-data script. The root contains only tables, with columns and rows. Missing tables, fields and invalid values fail at startup or return HTTP 422 if data changes. Refresh the page after Markdown edits. Restart after changing the contract or bindings. With no --view, existing --template calls still receive the full namespace.
 
@@ -70,14 +70,15 @@ Use this checkout's `bin/mddb` if your installed version lacks `views`. The [vie
 ```sh
 mddb skill path
 mddb skill install --target .agents/skills
-mddb views init views/first --from attention
+mddb init notebook.md
+mddb views init views/first
 mddb views list views
-mddb views check examples/attention/studio.md --view views/first --strict
-mddb render examples/attention/studio.md --view views/first -o first.html
-mddb serve examples/attention/studio.md --view views/first --port 8790
+mddb views check notebook.md --view views/first --strict
+mddb render notebook.md --view views/first -o first.html
+mddb serve notebook.md --view views/first --port 8790
 ```
 
-- Init refuses existing paths. The starter is a working neutral renderer. Replace draw and styles in index.html. To reuse a different contract, use --from with a contract path or view directory. Only the attention preset includes a Chinese binding. Supply --bind zh for an adjacent zh.json, or pass a mapping file explicitly.
-- List reports built-in attention plus immediate child directories with contract.json. No automatic execution. Use the returned absolute path for unambiguous selection. Preview two views simultaneously with different --view paths and ports.
+- Init refuses existing paths. The starter is a working neutral renderer. Replace draw and styles in index.html. To reuse a different contract, use --from with a contract path or view directory. Init copies only the contract and supplies starter HTML. Bindings stay with the original application. Supply --bind zh for an adjacent zh.json, or pass a mapping file explicitly.
+- List reports only immediate child directories with contract.json. No automatic execution. Use the returned absolute path for unambiguous selection. Preview two views simultaneously with different --view paths and ports.
 - Check validates a source against the projection, checks the template slot, and prints row counts and warnings. It does not run JavaScript or write output. Structural errors exit 1. Optional references check target uniqueness and existence. With --strict, reference warnings also exit 1. [Relationship format](../skills/mddb/references/contracts.md#relationships).
-- For an attention view, `mddb views init views/second --from attention` creates an independent sibling. Never edit the installed template in place. To remove a view from discovery, move its folder outside the chosen parent. This does not remove any Markdown data.
+- `mddb views init views/second --from views/first` creates an independent sibling. Never edit the installed template in place. To remove a view from discovery, move its folder outside the chosen parent. This does not remove any Markdown data.

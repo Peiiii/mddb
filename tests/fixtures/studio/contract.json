@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "references": [{"from":["items","venue"],"to":["venues","id"]}],
+  "tables": {
+    "items": {"title":"text","medium":["painting","photo","sculpture","installation"],"material":"text","venue":"text?"},
+    "venues": {"id":"text","title":"text","city":"text"}
+  }
+}

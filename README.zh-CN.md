@@ -56,6 +56,6 @@ Skill 安装到明确指定的项目目录，拒绝覆盖不同内容的已有 S
 
 ### 可组合视图（源码版）
 
-在仓库根目录执行 `python3 -m mddb serve examples/attention/studio.md --view attention` 打开本机专注页和复盘页。通过 [契约与绑定](docs/designs/composable-views.md)接入不同文档，或用 [CLI](docs/cli.md#composable-read-only-views) 切换独立简报模板。
+在空目录中依次执行 `mddb init sample.md`、`mddb views init demo`、`mddb serve sample.md --view demo`。应用自行提供[契约与绑定](docs/designs/composable-views.md)，同一份文档可切换不同视图。
 
 [视图开发指南](skills/mddb/references/views.md)。[创建、发现、验收和切换命令](docs/cli.md#view-development)。

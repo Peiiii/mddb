@@ -41,8 +41,8 @@ def parser():
             sub.add_argument('--format',choices=choices,default=choices[0])
         if name in ('render','serve'):
             sub.add_argument('--template', help='Trusted HTML template')
-            sub.add_argument('--view', help='attention, a view directory or a contract JSON file')
-            sub.add_argument('--bind', help='Field mapping JSON file or zh for attention')
+            sub.add_argument('--view', help='A view directory or a contract JSON file')
+            sub.add_argument('--bind', help='Field mapping JSON file or zh for adjacent zh.json')
         if name=='render': sub.add_argument('-o','--output',required=True)
         if name=='serve': sub.add_argument('--host',default='127.0.0.1'); sub.add_argument('--port',type=int,default=8765)
     return p

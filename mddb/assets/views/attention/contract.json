@@ -1,8 +1,0 @@
-{
-  "version": 1,
-  "references": [{"from":["items","goal"],"to":["goals","id"]}],
-  "tables": {
-    "items": {"title":"text","focus":["now","next","waiting","review"],"action":"text","goal":"text?"},
-    "goals": {"id":"text","title":"text","measure":"text"}
-  }
-}

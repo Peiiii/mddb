@@ -1,0 +1,8 @@
+{
+  "items": {
+    "table": "展品",
+    "fields": {"title":"展品名","medium":"类别","material":"材质","venue":"展馆"},
+    "values": {"medium":{"绘画":"painting","摄影":"photo","雕塑":"sculpture","装置":"installation"}}
+  },
+  "venues": {"table":"展馆","fields":{"id":"编号","title":"馆名","city":"城市"}}
+}

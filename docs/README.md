@@ -8,5 +8,5 @@
 - [Release procedure](releasing.md)
 - [Release verification](release-verification.md)
 - [Documentation site design](designs/documentation-site.md) · [site source](../site/README.md)
-- [Composable views and attention dashboard](designs/composable-views.md)
+- [Composable views](designs/composable-views.md)
 - [View guide](../skills/mddb/references/views.md) · [View CLI](cli.md#view-development)

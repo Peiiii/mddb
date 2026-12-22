@@ -6,19 +6,4 @@
 4. Render one snapshot to an unused local output. Open it without the live API and verify equivalent information. Check which fields appear in the payload. No private examples in shared code.
 5. Recheck original hashes. Reopen or check the existing view. Report separately what passed mechanically, what was browser-tested, and what still needs real user judgment.
 
-Minimal synthetic canonical source for an attention view:
-
-```md
-## items
-
-| title | focus | action | goal |
-| --- | --- | --- | --- |
-| Visit studio | now | Confirm the address | G1 |
-| Call courier | waiting | After pickup | |
-
-## goals
-
-| id | title | measure |
-| --- | --- | --- |
-| G1 | Inspect samples | Signed report |
-```
+Smoke test the default starter with `mddb init sample.md` in a fresh directory. Run `mddb views init demo` then `mddb views check sample.md --view demo --strict`. Expect two tasks. Test real applications separately with their own contracts and bindings.
