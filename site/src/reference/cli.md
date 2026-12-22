@@ -64,6 +64,7 @@ mddb set notebook.md sections.summary 'Ship the docs site.' --dry-run
 | --- | --- |
 | `mddb render FILE --template TEMPLATE -o OUTPUT` | 把数据快照嵌入 HTML 模板，写到 OUTPUT（也可写作 `--output`） |
 | `mddb serve FILE --template TEMPLATE [--host HOST] [--port PORT]` | 只读实时视图，默认 `127.0.0.1:8765` |
+| `mddb worker` | 从标准输入逐行读取 JSON 请求，每行返回一个 JSON 响应。输入结束后退出，不监听网络端口 |
 | `mddb workspace --directory DIRECTORY [--port PORT] [--seed]` | 本机块工作空间与资源 API，默认端口 `8772`，只监听回环地址 |
 
 见 [报告与只读视图](/guide/reports) 与 [本机工作空间](/guide/workspace)。

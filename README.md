@@ -6,7 +6,7 @@ Keep the original file in your editor and Git. MDDB projects tables into an in-m
 
 **Documentation site (Chinese): <https://mddb.peiiii.com>**
 
-[中文](README.zh-CN.md) · [CLI and format](docs/cli.md) · [Resource API](docs/resource-api.md) · [Agent Skill](skills/mddb/SKILL.md) · [Examples](examples/README.md)
+[中文](README.zh-CN.md) · [CLI and format](docs/cli.md) · [Node.js / TypeScript SDK](docs/sdk.md) · [Resource API](docs/resource-api.md) · [Agent Skill](skills/mddb/SKILL.md) · [Examples](examples/README.md)
 
 ## Install
 
@@ -98,7 +98,7 @@ Python runtime dependencies: **standard library only**. Build dependencies are i
 ```sh
 python3 -m unittest discover -s tests -v
 bash tests/spec-smoke.sh
-node --test tests/npm.test.mjs
+node --test tests/*.test.mjs
 python3 scripts/check_release.py
 uv build
 npm pack --pack-destination dist

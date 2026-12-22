@@ -1,7 +1,6 @@
 import argparse
 import csv
 import io
-import json
 import sqlite3
 import sys
 from . import markdown, sql, values, view
@@ -20,6 +19,7 @@ def result(names,rows,fmt):
 
 def parser():
     p=argparse.ArgumentParser(prog='mddb', description='Query and edit Markdown in place.'); p.add_argument('--version', action='version', version=__version__); commands=p.add_subparsers(dest='command',required=True)
+    commands.add_parser('worker', help='Read JSON requests from stdin until EOF')
     from . import views
     views.configure(commands)
     web=commands.add_parser('workspace', help='Open the local Markdown workspace')
@@ -50,6 +50,9 @@ def parser():
 def main(argv=None):
     args=parser().parse_args(argv)
     try:
+        if args.command == 'worker':
+            from .worker import run
+            return run()
         if args.command=='init':
             from pathlib import Path
             from .storage import create_file
@@ -98,16 +101,7 @@ def main(argv=None):
                 value=ns.get(args.path)
                 sys.stdout.write((value if args.format=='raw' and isinstance(value,str) else values.dumps(value))+'\n')
             elif command=='inspect':
-                entries=[]
-                def meta(v,prefix):
-                    for k,item in v.items():
-                        entries.append({'path':prefix+k,'kind':'meta','detail':type(item).__name__})
-                        if isinstance(item,dict): meta(item,prefix+k+'.')
-                meta(ns.meta,'meta.')
-                for k,v in ns.sections.items(): entries.append({'path':'sections.'+k,'kind':'section','detail':str(len(v.splitlines()))+' lines'})
-                for k,v in ns.objects.items(): entries.append({'path':'objects.'+k,'kind':'object','detail':ns.formats[k]})
-                for t in ns.tables: entries.append({'path':'tables.'+t.name,'kind':'table','detail':f'{len(t.rows)} rows, {len(t.columns)} columns'})
-                for k,v in ns.lists.items(): entries.append({'path':'lists.'+k,'kind':'list','detail':f'{sum(x["done"] for x in v)}/{len(v)}'})
+                entries = ns.inspect()
                 print(values.dumps(entries)) if args.format=='json' else sys.stdout.write(result(['path','kind','detail'],[list(e.values()) for e in entries],'table'))
             else:
                 candidate=ns.set(args.path,values.loads(args.value) if args.json else args.value) if command=='set' else ns.list_edit(args.name,args.action,args.text,args.done)

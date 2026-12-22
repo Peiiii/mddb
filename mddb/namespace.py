@@ -56,6 +56,29 @@ class Namespace:
             i+=1
         self.tables=markdown.parse(text)
 
+    def inspect(self):
+        entries = []
+
+        def add(path, kind, detail):
+            entries.append({'path': path, 'kind': kind, 'detail': detail})
+
+        def meta(data, prefix):
+            for key, item in data.items():
+                add(prefix + key, 'meta', type(item).__name__)
+                if isinstance(item, dict):
+                    meta(item, prefix + key + '.')
+
+        meta(self.meta, 'meta.')
+        for key, section in self.sections.items():
+            add('sections.' + key, 'section', f'{len(section.splitlines())} lines')
+        for key in self.objects:
+            add('objects.' + key, 'object', self.formats[key])
+        for table in self.tables:
+            add('tables.' + table.name, 'table', f'{len(table.rows)} rows, {len(table.columns)} columns')
+        for key, items in self.lists.items():
+            add('lists.' + key, 'list', f'{sum(x["done"] for x in items)}/{len(items)}')
+        return entries
+
     def dump(self):
         return {'namespace':self.filename,'meta':self.meta,'sections':self.sections,'objects':self.objects,
                 'tables':{t.name:{'columns':[{'name':c.name,'type':c.kind} for c in t.columns],
@@ -81,7 +104,9 @@ class Namespace:
             if not isinstance(value,str): raise ValueError('section must be a Markdown string')
             if re.search(r'<!--\s*/?mddb:',value): raise ValueError('section cannot change management boundaries')
             start,end=self.ranges[('section',parts[1])]
-            replacement=value.replace('\r\n','\n').replace('\r','\n').replace('\n',nl).rstrip('\r\n')+nl
+            # Validate readback against the document's line endings.
+            value = value.replace('\r\n', '\n').replace('\r', '\n').replace('\n', nl)
+            replacement = value.rstrip('\r\n') + nl
         elif root=='objects' and len(parts)>1 and parts[1] in self.objects:
             name=parts[1]; start,end=self.ranges[('object',name)]
             obj=values.put(copy.deepcopy(self.objects[name]),parts[2:],value)

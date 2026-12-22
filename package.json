@@ -3,11 +3,22 @@
   "version": "0.1.0",
   "description": "Query and edit Markdown in place with SQL, structured blocks, and optimistic writes.",
   "type": "module",
+  "main": "./sdk/index.mjs",
+  "types": "./sdk/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./sdk/index.d.ts",
+      "import": "./sdk/index.mjs"
+    }
+  },
   "bin": {
     "mddb": "bin/mddb.js"
   },
   "files": [
     "bin/mddb.js",
+    "sdk/index.mjs",
+    "sdk/index.d.ts",
+    "docs/sdk.md",
     "mddb/*.py",
     "mddb/assets/**",
     "skills/mddb/**",
@@ -46,8 +57,8 @@
     "registry": "https://registry.npmjs.org/"
   },
   "scripts": {
-    "test": "python3 -m unittest discover -s tests -v && node --test tests/npm.test.mjs",
-    "check": "python3 -m compileall -q mddb && node --check bin/mddb.js",
+    "test": "python3 -m unittest discover -s tests -v && node --test tests/*.test.mjs",
+    "check": "python3 -m compileall -q mddb && node --check bin/mddb.js && node --check sdk/index.mjs",
     "prepack": "python3 scripts/check_release.py"
   }
 }

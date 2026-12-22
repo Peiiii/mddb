@@ -1,6 +1,7 @@
 # Documentation
 
 - [CLI and Markdown format](cli.md)
+- [Node.js / TypeScript SDK](sdk.md)
 - [Local resource API](resource-api.md)
 - [Agent Skill](../skills/mddb/SKILL.md)
 - [Examples](../examples/README.md)

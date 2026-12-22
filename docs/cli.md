@@ -15,6 +15,7 @@
 | `dump FILE` | Complete namespace projection as JSON |
 | `render FILE --template TEMPLATE -o OUTPUT` | Embed a static data snapshot in HTML |
 | `serve FILE --template TEMPLATE --port PORT` | Read-only live view, loopback by default |
+| `worker` | Process one JSON request per line over stdin/stdout until EOF |
 | `workspace --directory DIRECTORY` | Local block UI and revision-bound write API |
 | `skill path` / `skill install --target DIRECTORY` | Locate or install the bundled Skill |
 
