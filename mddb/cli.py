@@ -20,6 +20,8 @@ def result(names,rows,fmt):
 
 def parser():
     p=argparse.ArgumentParser(prog='mddb', description='Query and edit Markdown in place.'); p.add_argument('--version', action='version', version=__version__); commands=p.add_subparsers(dest='command',required=True)
+    from . import views
+    views.configure(commands)
     web=commands.add_parser('workspace', help='Open the local Markdown workspace')
     web.add_argument('--directory', required=True); web.add_argument('--port', type=int, default=8772); web.add_argument('--seed', action='store_true', help='Copy missing example documents')
     skill=commands.add_parser('skill', help='Locate or install the bundled Agent Skill')
@@ -39,7 +41,7 @@ def parser():
             sub.add_argument('--format',choices=choices,default=choices[0])
         if name in ('render','serve'):
             sub.add_argument('--template', help='Trusted HTML template')
-            sub.add_argument('--view', help='attention or path to a contract JSON file')
+            sub.add_argument('--view', help='attention, a view directory or a contract JSON file')
             sub.add_argument('--bind', help='Field mapping JSON file or zh for attention')
         if name=='render': sub.add_argument('-o','--output',required=True)
         if name=='serve': sub.add_argument('--host',default='127.0.0.1'); sub.add_argument('--port',type=int,default=8765)
@@ -56,6 +58,9 @@ def main(argv=None):
             from . import workspace
             if args.seed: workspace.seed(args.directory)
             view.run(workspace.server(args.directory,args.port)); return 0
+        if args.command == 'views':
+            from . import views
+            return views.run(args)
         if args.command=='skill':
             from .skill import install, source
             if args.action=='path': print(source())

@@ -62,3 +62,22 @@ python3 -m mddb render examples/attention/studio.md --view attention --template 
 - A live view uses the JSON from `GET /api/data`. An exported view uses the same payload embedded in the mddb-data script. The root contains only tables, with columns and rows. Missing tables, fields and invalid values fail at startup or return HTTP 422 if data changes. Refresh the page after Markdown edits. Restart after changing the contract or bindings. With no --view, existing --template calls still receive the full namespace.
 
 See [design and verification](designs/composable-views.md).
+
+## View development
+
+Use this checkout's `bin/mddb` if your installed version lacks `views`. The [view guide](../skills/mddb/references/views.md) ships inside the MDDB Skill.
+
+```sh
+mddb skill path
+mddb skill install --target .agents/skills
+mddb views init views/first --from attention
+mddb views list views
+mddb views check examples/attention/studio.md --view views/first --strict
+mddb render examples/attention/studio.md --view views/first -o first.html
+mddb serve examples/attention/studio.md --view views/first --port 8790
+```
+
+- Init refuses existing paths. The starter is a working neutral renderer. Replace draw and styles in index.html. To reuse a different contract, use --from with a contract path or view directory. Only the attention preset includes a Chinese binding. Supply --bind zh for an adjacent zh.json, or pass a mapping file explicitly.
+- List reports built-in attention plus immediate child directories with contract.json. No automatic execution. Use the returned absolute path for unambiguous selection. Preview two views simultaneously with different --view paths and ports.
+- Check validates a source against the projection, checks the template slot, and prints row counts and warnings. It does not run JavaScript or write output. Structural errors exit 1. Optional references check target uniqueness and existence. With --strict, reference warnings also exit 1. [Relationship format](../skills/mddb/references/contracts.md#relationships).
+- For an attention view, `mddb views init views/second --from attention` creates an independent sibling. Never edit the installed template in place. To remove a view from discovery, move its folder outside the chosen parent. This does not remove any Markdown data.

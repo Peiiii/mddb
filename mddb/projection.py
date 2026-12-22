@@ -25,9 +25,11 @@ def read_config(path):
 class Projection:
     def __init__(self, view, binding=None):
         contract = ATTENTION / 'contract.json' if view == 'attention' else Path(view)
+        if contract.is_dir():
+            contract = contract / 'contract.json'
         self.template = contract.with_name('index.html')
         self.inputs = [contract]
-        spec = mapping(read_config(contract), 'contract', ['version', 'tables'])
+        spec = mapping(read_config(contract), 'contract', ['version', 'tables', 'references'])
         if type(spec.get('version')) is not int or spec['version'] != 1:
             raise ValueError('expected view contract version 1')
         tables = mapping(spec.get('tables'), 'tables')
@@ -35,7 +37,7 @@ class Projection:
             raise ValueError('empty view contract')
         bindings = {}
         if binding:
-            path = ATTENTION / 'zh.json' if binding == 'zh' and view == 'attention' else Path(binding)
+            path = contract.with_name('zh.json') if binding == 'zh' else Path(binding)
             self.inputs.append(path)
             bindings = mapping(read_config(path), 'binding', tables)
         self.plan = {}
@@ -59,6 +61,18 @@ class Projection:
                     raise ValueError(f'{name}.{key}: expected declared enum values')
                 columns.append((key, alias, kind, replacements))
             self.plan[name] = source, columns
+
+        self.references = spec.get('references', [])
+        if not isinstance(self.references, list):
+            raise ValueError('references must be an array')
+        for ref in self.references:
+            mapping(ref, 'reference', ['from', 'to'])
+            for end in ('from', 'to'):
+                pair = ref.get(end)
+                if (not isinstance(pair, list) or len(pair) != 2
+                        or not all(isinstance(v, str) for v in pair)
+                        or pair[1] not in tables.get(pair[0], {})):
+                    raise ValueError(f'invalid reference {end}: expected [table, field]')
 
     def apply(self, data):
         tables = {}

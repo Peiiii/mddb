@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MDDB View</title>
+<style>
+body{max-width:56rem;margin:3rem auto;padding:0 5%;color:#203329;background:#f7f8f5;font:16px/1.6 system-ui;overflow-wrap:anywhere}
+section{background:white;padding:1rem 1.5rem;margin:1rem 0;border:1px solid #dce4dd;border-radius:12px}
+h2{margin:0;font-size:1.1rem}article{border-top:1px solid #edf0ec;padding:.7rem 0}
+dt{color:#426351;font-weight:600}dd{margin:0}dl{margin:0}
+</style>
+</head>
+<body>
+<main aria-live="polite"></main>
+<script id="mddb-data" type="application/json"></script>
+<script>
+const root = document.querySelector('main');
+function add(parent, tag, value) {
+  const element = document.createElement(tag);
+  element.textContent = value;
+  parent.append(element);
+  return element;
+}
+
+// Replace this function and the styles. Use logical field names from contract.json.
+function draw(tables) {
+  for (const [name, table] of Object.entries(tables)) {
+    const section = add(root, 'section', '');
+    add(section, 'h2', name + ' · ' + table.rows.length);
+    for (const row of table.rows) {
+      const fields = add(add(section, 'article', ''), 'dl', '');
+      for (const column of table.columns) {
+        add(fields, 'dt', column.name);
+        add(fields, 'dd', row[column.name] ?? '—');
+      }
+    }
+  }
+}
+
+async function load() {
+  const raw = document.getElementById('mddb-data').textContent.trim();
+  const data = raw ? JSON.parse(raw) : await (await fetch('/api/data', {cache: 'no-store'})).json();
+  if (data.error) throw Error(data.error);
+  draw(data.tables);
+}
+load().catch(error => {root.textContent = '读取失败 · ' + error.message});
+</script>
+</body>
+</html>

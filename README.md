@@ -48,12 +48,18 @@ mddb list check notebook.md signoff 'Tests pass'
 
 ## Give your agent the Skill
 
+The [MDDB Skill](skills/mddb/SKILL.md) ships with npm and wheel builds. Install once for data operations and custom views.
+
+**Version note**  v0.1.0 includes only the data Skill. For early access in a fresh environment, run `pipx install 'git+https://github.com/Peiiii/mddb.git@main'`. Check what your build includes with `mddb views --help`.
+
 ```sh
 # Install into this project's skill directory. Existing modified skills are protected.
 mddb skill install --target .agents/skills
 # Or inspect the bundled location:
 mddb skill path
 ```
+
+Replace `.agents/skills` with your agent's skill directory. For manual loading, ask it to read `SKILL.md` in the directory printed by `mddb skill path`. Upgrading MDDB leaves installed copies untouched. To update, install into a temporary directory and merge any local edits.
 
 The same [skills/mddb](skills/mddb) directory can be copied into a supported agent's skill directory. The Skill teaches discovery, SQL and path operations, preview/write/read-back, list-versus-table semantics and revision-bound HTTP edits. Skill installation does not authorize unrelated file changes or network exposure.
 
@@ -108,3 +114,5 @@ Push a `v<package-version>` tag after updating the coordinated Python/npm versio
 ### Composable views (source checkout)
 
 Run `python3 -m mddb serve examples/attention/studio.md --view attention` for a local focus and review dashboard. [Bind another schema or swap templates](docs/cli.md#composable-read-only-views) without editing the source document.
+
+[View development guide](skills/mddb/references/views.md) · [Scaffold, discover and validate views](docs/cli.md#view-development)

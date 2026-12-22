@@ -29,10 +29,16 @@ mddb query notebook.md 'SELECT status FROM tasks WHERE id=1' --format json
 
 ## 安装 Skill 与打开界面
 
+[MDDB Skill](skills/mddb/SKILL.md) 随 npm 包和 Python wheel 分发。只需安装一次，数据操作和自定义视图共用同一个入口。
+
+**版本提示**　v0.1.0 只含数据 Skill。要提前使用视图开发功能，可在新环境运行 `pipx install 'git+https://github.com/Peiiii/mddb.git@main'`。用 `mddb views --help` 查看当前版本随包提供的内容。
+
 ```sh
 mddb skill install --target .agents/skills
 mddb workspace --directory ./notes --seed --port 8772
 ```
+
+将 `.agents/skills` 换成目标工具读取的目录即可。若工具无法自动发现，运行 `mddb skill path`，让 AI 读取返回目录中的 `SKILL.md`。升级 MDDB 不会同步已复制的文件。更新时可先装到临时目录，对比后合并本地改动。
 
 Skill 安装到明确指定的项目目录，拒绝覆盖不同内容的已有 Skill。可以对 Agent 说：“使用 MDDB 修改 notebook.md 中任务 1 的状态，先预览，再保存并回查。”
 
@@ -51,3 +57,5 @@ Skill 安装到明确指定的项目目录，拒绝覆盖不同内容的已有 S
 ### 可组合视图（源码版）
 
 在仓库根目录执行 `python3 -m mddb serve examples/attention/studio.md --view attention` 打开本机专注页和复盘页。通过 [契约与绑定](docs/designs/composable-views.md)接入不同文档，或用 [CLI](docs/cli.md#composable-read-only-views) 切换独立简报模板。
+
+[视图开发指南](skills/mddb/references/views.md)。[创建、发现、验收和切换命令](docs/cli.md#view-development)。
